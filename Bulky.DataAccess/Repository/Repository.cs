@@ -1,0 +1,68 @@
+﻿using BulkyBook.DataAccess.Data;
+using BulkyBook.DataAccess.Repository.IRepository;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
+using System.Threading.Tasks;
+
+//Implementasikan Interface IRepository
+namespace BulkyBook.DataAccess.Repository
+{
+    //Class Repository Bersifat generi dan Inheriting IRepository
+    public class Repository<T> : IRepository<T> where T : class
+    {
+        //Membuat refrence Database
+        private readonly ApplicationDbContext _Db;
+        //Yang akan menampung Class pada _Db.class.method = _Db.DbSet.Method
+        internal DbSet<T> DbSet;
+
+        public Repository(ApplicationDbContext Db)
+        {
+            _Db = Db;
+            //Set value Db Set nya menjadi class generic database = database.Set<T>
+            //dengan begini akan membantu query linq jadi class akan di dapat kan dulu baru bisa implementasi kan ke method interface
+            //jika tidak dilakukan maka class akan menjadi generic bukan set(_Db.T = error system cant know the class type)
+            this.DbSet = _Db.Set<T>();
+        }
+        //Hasil dari Dbset mempersingkat query di method, yang Db.class menjadi = Db.set saja(lihat baris28)
+
+        public void add(T entity)
+        {
+            
+            DbSet.Add(entity);
+        }
+
+
+        public T Get(Expression<Func<T, bool>> filter)
+        {
+            //membuat variable Interface queryable untuk melakukan query ke dbset
+            IQueryable<T> query = DbSet;
+            query = query.Where(filter);
+            return query.FirstOrDefault();
+            //kode yang di jalan kan di atas mirip dengan filter = _Db.classname.where(filter).firstOrDefault();
+        }
+
+        public IEnumerable<T> GetAll()
+        {
+            //membuat variable Interface queryable untuk melakukan query ke dbset
+            IQueryable<T> query = DbSet;
+            return query.ToList();
+            //mirip seperti _Db.classname.Tolist();
+        }
+
+        public void remove(T entity)
+        {
+            //basic remove
+            DbSet.Remove(entity);
+        }
+
+        public void removeRange(IEnumerable<T> entity)
+        {
+            //basic removerange
+            DbSet.RemoveRange(entity);
+        }
+    }
+}

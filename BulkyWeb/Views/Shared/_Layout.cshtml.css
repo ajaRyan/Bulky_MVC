@@ -39,10 +39,11 @@ button.accept-policy {
   line-height: inherit;
 }
 
+/* Changed: remove absolute positioning so footer participates in layout */
 .footer {
-  position: absolute;
-  bottom: 0;
+  position: static; /* was absolute */
   width: 100%;
   white-space: nowrap;
   line-height: 60px;
+  margin-top: 0;
 }
