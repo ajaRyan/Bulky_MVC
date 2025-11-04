@@ -1,7 +1,22 @@
+using BulkyBook.DataAccess.Data;
+using BulkyBook.DataAccess.Repository;
+using BulkyBook.DataAccess.Repository.IRepository;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+//menambahkan servic dbcontext, dan source contextnya, kemudian option akan mengantur jenis service server apa yang digunakan dan apa koneksi stringnya
+builder.Services.AddDbContext<ApplicationDbContext>(
+    option=>
+    option.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+//Menambkan Service Interfacae , dan implementasi nya di yakni  Class
+//Note: Scoped Adalah jenis Dependency Injection yang mana service yang sama akan dipanggil tiap dibutuhkan(Course part 69)
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+
 
 var app = builder.Build();
 
