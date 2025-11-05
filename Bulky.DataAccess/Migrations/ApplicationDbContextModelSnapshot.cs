@@ -21,7 +21,7 @@ namespace BulkyBook.DataAccess.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("BulkyBookWeb.Models.Category", b =>
+            modelBuilder.Entity("BulkyBook.Models.Category", b =>
                 {
                     b.Property<int>("ID")
                         .ValueGeneratedOnAdd()
@@ -34,30 +34,90 @@ namespace BulkyBook.DataAccess.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.HasKey("ID");
 
                     b.ToTable("Categories");
+                });
+
+            modelBuilder.Entity("BulkyBook.Models.Product", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<string>("Author")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ISBN")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("ListPrice")
+                        .HasColumnType("float");
+
+                    b.Property<double>("Price100")
+                        .HasColumnType("float");
+
+                    b.Property<double>("Price50")
+                        .HasColumnType("float");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("price")
+                        .HasColumnType("float");
+
+                    b.HasKey("ID");
+
+                    b.ToTable("Product");
 
                     b.HasData(
                         new
                         {
                             ID = 1,
-                            DisplayOrder = 1,
-                            Name = "Action"
+                            Author = "Abdul Jahal",
+                            Description = "Horror",
+                            ISBN = "qwertyu",
+                            ListPrice = 100.0,
+                            Price100 = 10.0,
+                            Price50 = 15.0,
+                            Title = "Pirrate of Carrabian",
+                            price = 20.0
                         },
                         new
                         {
                             ID = 2,
-                            DisplayOrder = 2,
-                            Name = "Adventure"
+                            Author = "Abdul Jahal",
+                            Description = "Horror",
+                            ISBN = "qwertyuiop",
+                            ListPrice = 100.0,
+                            Price100 = 10.0,
+                            Price50 = 15.0,
+                            Title = "Pirrate of Carrabian",
+                            price = 20.0
                         },
                         new
                         {
                             ID = 3,
-                            DisplayOrder = 3,
-                            Name = "History"
+                            Author = "Abdul Jahal",
+                            Description = "Horror",
+                            ISBN = "qwert",
+                            ListPrice = 100.0,
+                            Price100 = 10.0,
+                            Price50 = 15.0,
+                            Title = "Pirrate of Carrabian",
+                            price = 20.0
                         });
                 });
 #pragma warning restore 612, 618

@@ -1,5 +1,6 @@
 ﻿using BulkyBook.DataAccess.Data;
 using BulkyBook.DataAccess.Repository.IRepository;
+using BulkyBook.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,10 +13,14 @@ namespace BulkyBook.DataAccess.Repository
     {
         private readonly ApplicationDbContext _Db;
         public ICategoryRepository Category { get; private set; }
+
+        public IProductRepository Product { get; private set; }
+
         public UnitOfWork(ApplicationDbContext Db)
         {
             _Db = Db;
             Category = new CategoryRepository( _Db);
+            Product = new ProductRepository(_Db);
         }
 
         public void Save()
