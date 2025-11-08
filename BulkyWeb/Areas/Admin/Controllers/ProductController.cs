@@ -1,12 +1,16 @@
 using BulkyBook.DataAccess.Data;
 using BulkyBook.DataAccess.Repository.IRepository;
 using BulkyBook.Models;
+using BulkyBook.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Extensions.FileProviders;
 using NuGet.Protocol.Core.Types;
+using System.Collections.Generic;
 
-namespace BulkyWeb.Areas.Customer.Controllers
+namespace BulkyWeb.Areas.Admin.Controllers
 {
-    [Area("Customer")]
+    [Area("Admin")]
     public class ProductController : Controller
     {
         private readonly IUnitOfWork _Unit;
@@ -20,12 +24,30 @@ namespace BulkyWeb.Areas.Customer.Controllers
             return View(objList);
         }
 
-        public IActionResult Create()
+        public IActionResult Upsert(int? id)
         {
-            return View();
+            ProductVM Product = new()
+            {
+                Product = new Product(),
+                ListItem = _Unit.Category.GetAll().Select(u => new SelectListItem
+                {
+                    Text = u.Name,
+                    Value = u.ID.ToString()
+                }).ToList()
+            };
+            if (id == null || id == 0)
+            {
+                
+                return View(Product);
+            }
+            else
+            {
+                Product.Product = _Unit.Product.Get(u => u.ID == id);
+                return View(Product);
+            }
         }
         [HttpPost]
-        public IActionResult Create(Product obj)
+        public IActionResult Upsert(Product obj, IFileInfo file)
         {
             if(ModelState.IsValid)
             {
@@ -43,28 +65,7 @@ namespace BulkyWeb.Areas.Customer.Controllers
 
             return View();
         }
-        public IActionResult Edit(int? id)
-        {
-            if(id == null || id == 0)
-            {
-                return NotFound();
-            }
-            var find = _Unit.Product.Get(u => u.ID == id);
-            return View(find);
-        }
-        [HttpPost]
-        public IActionResult Edit(Product obj)
-        {
-            if(ModelState.IsValid)
-            {
-                _Unit.Product.Update(obj);
-                _Unit.Save();
-                TempData["Success"] = "Updated Successfully";
-                return RedirectToAction("Index");
-            }
-            return View();
-        }
-
+        
         public IActionResult Delete(int? id)
         {
             if (id == null || id == 0)

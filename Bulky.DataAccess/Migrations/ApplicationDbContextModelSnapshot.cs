@@ -40,6 +40,26 @@ namespace BulkyBook.DataAccess.Migrations
                     b.HasKey("ID");
 
                     b.ToTable("Categories");
+
+                    b.HasData(
+                        new
+                        {
+                            ID = 1,
+                            DisplayOrder = 1,
+                            Name = "Action"
+                        },
+                        new
+                        {
+                            ID = 2,
+                            DisplayOrder = 2,
+                            Name = "Adventure"
+                        },
+                        new
+                        {
+                            ID = 3,
+                            DisplayOrder = 3,
+                            Name = "History"
+                        });
                 });
 
             modelBuilder.Entity("BulkyBook.Models.Product", b =>
@@ -54,11 +74,18 @@ namespace BulkyBook.DataAccess.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("CategoryID")
+                        .HasColumnType("int");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ISBN")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ImgUrl")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -80,6 +107,8 @@ namespace BulkyBook.DataAccess.Migrations
 
                     b.HasKey("ID");
 
+                    b.HasIndex("CategoryID");
+
                     b.ToTable("Product");
 
                     b.HasData(
@@ -87,8 +116,10 @@ namespace BulkyBook.DataAccess.Migrations
                         {
                             ID = 1,
                             Author = "Abdul Jahal",
+                            CategoryID = 1,
                             Description = "Horror",
                             ISBN = "qwertyu",
+                            ImgUrl = "",
                             ListPrice = 100.0,
                             Price100 = 10.0,
                             Price50 = 15.0,
@@ -99,8 +130,10 @@ namespace BulkyBook.DataAccess.Migrations
                         {
                             ID = 2,
                             Author = "Abdul Jahal",
+                            CategoryID = 2,
                             Description = "Horror",
                             ISBN = "qwertyuiop",
+                            ImgUrl = "",
                             ListPrice = 100.0,
                             Price100 = 10.0,
                             Price50 = 15.0,
@@ -111,14 +144,27 @@ namespace BulkyBook.DataAccess.Migrations
                         {
                             ID = 3,
                             Author = "Abdul Jahal",
+                            CategoryID = 3,
                             Description = "Horror",
                             ISBN = "qwert",
+                            ImgUrl = "",
                             ListPrice = 100.0,
                             Price100 = 10.0,
                             Price50 = 15.0,
                             Title = "Pirrate of Carrabian",
                             price = 20.0
                         });
+                });
+
+            modelBuilder.Entity("BulkyBook.Models.Product", b =>
+                {
+                    b.HasOne("BulkyBook.Models.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
                 });
 #pragma warning restore 612, 618
         }
