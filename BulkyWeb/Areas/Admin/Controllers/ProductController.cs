@@ -5,8 +5,10 @@ using BulkyBook.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.FileSystemGlobbing.Abstractions;
 using NuGet.Protocol.Core.Types;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace BulkyWeb.Areas.Admin.Controllers
 {
@@ -14,9 +16,11 @@ namespace BulkyWeb.Areas.Admin.Controllers
     public class ProductController : Controller
     {
         private readonly IUnitOfWork _Unit;
-        public ProductController(IUnitOfWork Unit)
+        private readonly IWebHostEnvironment _WebHostEnvironment;
+        public ProductController(IUnitOfWork Unit, IWebHostEnvironment webHostEnvironment)
         {
             _Unit = Unit;
+            _WebHostEnvironment = webHostEnvironment;
         }
         public IActionResult Index()
         {
@@ -47,20 +51,58 @@ namespace BulkyWeb.Areas.Admin.Controllers
             }
         }
         [HttpPost]
-        public IActionResult Upsert(Product obj, IFileInfo file)
+        public IActionResult Upsert(ProductVM obj, IFormFile file)
         {
             if(ModelState.IsValid)
             {
-                _Unit.Product.add(obj);
-                _Unit.Save();
+                string rootPath = _WebHostEnvironment.WebRootPath;
+                if (file != null)
+                {
+                    string fileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
+                    string photoPath = Path.Combine(rootPath, @"Image\ProductPhoto");
+
+                    if(!string.IsNullOrEmpty(obj.Product.ImgUrl))
+                    {
+                        string oldPath = Path.Combine(rootPath, obj.Product.ImgUrl.TrimStart('\\'));
+
+                        if (System.IO.File.Exists(oldPath))
+                        {
+                            System.IO.File.Delete(oldPath);
+                        }
+                            
+
+                    }
+
+                    using (var upload = new FileStream(Path.Combine(photoPath, fileName), FileMode.Create))
+                    {
+                        file.CopyTo(upload);
+                    }
+
+                    obj.Product.ImgUrl = @"/Image/ProductPhoto/" + fileName;
+                }
+                if(obj.Product.ID == 0)
+                {
+                    _Unit.Product.add(obj.Product);
+                }
+                else
+                {
+                    _Unit.Product.Update(obj.Product);
+                }
+
+                    _Unit.Save();
                 TempData["Success"] = "Adding Successfully";
 
                 return RedirectToAction("Index");
             }
             else
             {
-                TempData["Error"] = "Adding Successfully";
-
+                foreach (var modelState in ModelState.Values)
+                {
+                    foreach (var error in modelState.Errors)
+                    {
+                        TempData["Error"] += error.ErrorMessage + " ";
+                    }
+                }
             }
 
             return View();
