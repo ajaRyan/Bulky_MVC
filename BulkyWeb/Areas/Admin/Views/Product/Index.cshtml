@@ -30,24 +30,15 @@
 					<th>
 						Author
 					</th>
-					<th>
-						Description
-					</th>
 					<th>	
 						ISBN
 					</th>
 					<th>
 						List Price
 					</th>
-					<th>
-						Price
-					</th>
-					<th>
-						If Buy 50+
-					</th>
-					<th>
-						If Buy 100+
-					</th>
+					
+				
+					
 
 				</tr>
 			</thead>
@@ -62,23 +53,12 @@
 							@obj.Author
 						</td>
 						<td>
-							@obj.Description
-						</td>
-						<td>
 							@obj.ISBN
 						</td>
 						<td>
 							@obj.ListPrice
 						</td>
-						<td>
-							@obj.price
-						</td>
-						<td>
-							@obj.Price50
-						</td>
-						<td>
-							@obj.Price100
-						</td>
+			
 						<td>
 							@*asp-route-(teks bebas) digunakan untuk melempar nilai dari form/page ke controller*@
 							<a asp-controller="Product" asp-action="Upsert" asp-route-id="@obj.ID" class="btn btn-primary mx-2">
