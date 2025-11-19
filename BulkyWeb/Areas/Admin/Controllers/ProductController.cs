@@ -1,9 +1,10 @@
-using BulkyBook.DataAccess.Data;
+ using BulkyBook.DataAccess.Data;
 using BulkyBook.DataAccess.Repository.IRepository;
 using BulkyBook.Models;
 using BulkyBook.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.DotNet.Scaffolding.Shared.Messaging;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.FileSystemGlobbing.Abstractions;
 using NuGet.Protocol.Core.Types;
@@ -24,7 +25,7 @@ namespace BulkyWeb.Areas.Admin.Controllers
         }
         public IActionResult Index()
         {
-            List<Product> objList = _Unit.Product.GetAll().ToList();
+            List<Product> objList = _Unit.Product.GetAll(IncludeProperti:"Category").ToList();
             return View(objList);
         }
 
@@ -78,7 +79,7 @@ namespace BulkyWeb.Areas.Admin.Controllers
                         file.CopyTo(upload);
                     }
 
-                    obj.Product.ImgUrl = @"/Image/ProductPhoto/" + fileName;
+                    obj.Product.ImgUrl = @"\Image\ProductPhoto\" + fileName;
                 }
                 if(obj.Product.ID == 0)
                 {
@@ -108,28 +109,58 @@ namespace BulkyWeb.Areas.Admin.Controllers
             return View();
         }
         
+        //public IActionResult Delete(int? id)
+        //{
+        //    if (id == null || id == 0)
+        //    {
+        //        return NotFound();
+        //    }
+        //    var find = _Unit.Product.Get(u => u.ID == id);
+        //    return View(find);
+        //}
+        //[HttpPost, ActionName("Delete")]
+        //public IActionResult DeleteObject(int? id)
+        //{
+        //    Product obj = _Unit.Product.Get(u => u.ID == id);
+        //    if(obj != null)
+        //    {
+        //        _Unit.Product.remove(obj);
+        //        _Unit.Save();
+        //        TempData["Success"] = "Deleted Successfully";
+        //        return RedirectToAction("Index");
+        //    }
+        //    return View();
+
+        //}
+        #region API CALLS
+
+        [HttpGet]
+        public IActionResult GetAll()
+        {
+            List<Product> objList = _Unit.Product.GetAll(IncludeProperti: "Category").ToList();
+            return Json(new {data = objList}) ;
+        }
+
+        [HttpDelete]
         public IActionResult Delete(int? id)
         {
-            if (id == null || id == 0)
+            var productDelete = _Unit.Product.Get(u => u.ID == id);
+            if(productDelete == null)
             {
-                return NotFound();
+                return Json(new { success = false, message = "No ID Found" });
             }
-            var find = _Unit.Product.Get(u => u.ID == id);
-            return View(find);
-        }
-        [HttpPost, ActionName("Delete")]
-        public IActionResult DeleteObject(int? id)
-        {
-            Product obj = _Unit.Product.Get(u => u.ID == id);
-            if(obj != null)
+            var oldpath = Path.Combine(_WebHostEnvironment.WebRootPath, productDelete.ImgUrl.TrimStart('\\'));
+            if(System.IO.File.Exists(oldpath))
             {
-                _Unit.Product.remove(obj);
-                _Unit.Save();
-                TempData["Success"] = "Deleted Successfully";
-                return RedirectToAction("Index");
+                System.IO.File.Delete(oldpath);
             }
-            return View();
+            _Unit.Product.remove(productDelete);
+            _Unit.Save();
+
+            return Json(new { success = true, message = "Delete Is SuccessFull" });
 
         }
+
+        #endregion
     }
 }

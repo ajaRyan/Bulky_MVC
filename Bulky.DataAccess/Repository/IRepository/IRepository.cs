@@ -11,10 +11,10 @@ namespace BulkyBook.DataAccess.Repository.IRepository
     public interface IRepository<T> where T : class
     {
         //interface method dengan return type IEnumerable = menggulang list dalam list = ibarat nya Tolist();
-        IEnumerable<T> GetAll();
+        IEnumerable<T> GetAll(string? IncludeProperti = null);
         //Mendapatan object yang ada dari list(table) dan di filter dengan kondisi apa menggunakan Func Generic;
         //Note gak usah dipikirkan kali syntax nya kalo kata course, yang penting ingat
-        T Get(Expression<Func<T, bool>> filter);
+        T Get(Expression<Func<T, bool>> filter, string? IncludeProperti = null);
         //Ibarat cuma db.add 
         void add(T entity);
         //ibrata db.remove

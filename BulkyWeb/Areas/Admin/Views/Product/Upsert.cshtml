@@ -14,7 +14,9 @@
 	<div class="card-body">
 		@* enctype memungkinkan melakukan file upload *@
 		<form method="post" class="row" enctype="multipart/form-data">
-			@* <input asp-for="Product.ID" hidden /> *@
+			<input asp-for="Product.ID" hidden />
+			<input asp-for="Product.ImgUrl" hidden />
+
 			<div class="row">
 				<div class="col-10">
 					<div class="border p-3 mt-4">

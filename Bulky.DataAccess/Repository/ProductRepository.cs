@@ -18,7 +18,25 @@ namespace BulkyBook.DataAccess.Repository
         }
         public void Update(Product obj)
         {
-            _Db.Product.Update(obj);
+            var DbObj = _Db.Product.FirstOrDefault(u => u.ID == obj.ID);
+            if(DbObj != null)
+            {
+                DbObj.Title = obj.Title;
+                DbObj.Description = obj.Description;
+                DbObj.ISBN = obj.ISBN;
+                DbObj.Author = obj.Author;
+                DbObj.ListPrice = obj.ListPrice;
+                DbObj.price = obj.price;
+                DbObj.Price50 = obj.Price50;
+                DbObj.Price100 = obj.Price100;
+                DbObj.CategoryID = obj.CategoryID;
+                if (obj.ImgUrl != null)
+                {
+                    DbObj.ImgUrl = obj.ImgUrl;
+                }
+                    _Db.Product.Update(obj);
+            }
+          
         }
     }
 }
