@@ -1,6 +1,7 @@
 ﻿using BulkyBook.DataAccess.Data;
 using BulkyBook.DataAccess.Repository.IRepository;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Query;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,6 +23,7 @@ namespace BulkyBook.DataAccess.Repository
         public Repository(ApplicationDbContext Db)
         {
             _Db = Db;
+            _Db.Product.Include(u => u.Category).Include(u => u.CategoryID);
             //Set value Db Set nya menjadi class generic database = database.Set<T>
             //dengan begini akan membantu query linq jadi class akan di dapat kan dulu baru bisa implementasi kan ke method interface
             //jika tidak dilakukan maka class akan menjadi generic bukan set(_Db.T = error system cant know the class type)
@@ -36,19 +38,34 @@ namespace BulkyBook.DataAccess.Repository
         }
 
 
-        public T Get(Expression<Func<T, bool>> filter)
+        public T Get(Expression<Func<T, bool>> filter, string? IncludeProperti = null)
         {
             //membuat variable Interface queryable untuk melakukan query ke dbset
             IQueryable<T> query = DbSet;
             query = query.Where(filter);
+            if (!string.IsNullOrEmpty(IncludeProperti))
+            {
+                foreach (var prop in IncludeProperti.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+                {
+                    query = query.Include(prop);
+                }
+            }
             return query.FirstOrDefault();
             //kode yang di jalan kan di atas mirip dengan filter = _Db.classname.where(filter).firstOrDefault();
         }
 
-        public IEnumerable<T> GetAll()
+       
+        public IEnumerable<T> GetAll(string? IncludeProperti = null)
         {
             //membuat variable Interface queryable untuk melakukan query ke dbset
             IQueryable<T> query = DbSet;
+            if(!string.IsNullOrEmpty(IncludeProperti))
+            {
+                foreach(var prop in IncludeProperti.Split(new char[] {','}, StringSplitOptions.RemoveEmptyEntries))
+                {
+                    query = query.Include(prop);
+                }
+            }
             return query.ToList();
             //mirip seperti _Db.classname.Tolist();
         }
