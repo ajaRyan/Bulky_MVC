@@ -18,6 +18,7 @@ namespace BulkyBook.DataAccess.Repository
         }
         public void Update(Product obj)
         {
+            //melakukan validasi danjika ada perubahan maka update data
             var DbObj = _Db.Product.FirstOrDefault(u => u.ID == obj.ID);
             if(DbObj != null)
             {
