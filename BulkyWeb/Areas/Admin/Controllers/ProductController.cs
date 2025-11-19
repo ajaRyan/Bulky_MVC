@@ -17,6 +17,7 @@ namespace BulkyWeb.Areas.Admin.Controllers
     public class ProductController : Controller
     {
         private readonly IUnitOfWork _Unit;
+        //Interfacce yang dapat membantu mencari path wwwroot
         private readonly IWebHostEnvironment _WebHostEnvironment;
         public ProductController(IUnitOfWork Unit, IWebHostEnvironment webHostEnvironment)
         {
@@ -56,16 +57,22 @@ namespace BulkyWeb.Areas.Admin.Controllers
         {
             if(ModelState.IsValid)
             {
+                //Membuat Variable rootpath yang value nya berisikan wwwroot di solution explorer
                 string rootPath = _WebHostEnvironment.WebRootPath;
                 if (file != null)
                 {
+                    //Membuat filename baru dengan code random(NewGuid) 
+                    //dapatkan type file dengan cari di filename
                     string fileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
+                    //path untuk dimana/kemana menyimpan photo nya
                     string photoPath = Path.Combine(rootPath, @"Image\ProductPhoto");
 
+                    //Menghapus photo lama
                     if(!string.IsNullOrEmpty(obj.Product.ImgUrl))
                     {
+                        //Mendapatkan path dari photo lama kemudian hilangkan strip(\) di awal agar sesuai saat dihapus
                         string oldPath = Path.Combine(rootPath, obj.Product.ImgUrl.TrimStart('\\'));
-
+                        //Delete
                         if (System.IO.File.Exists(oldPath))
                         {
                             System.IO.File.Delete(oldPath);
@@ -73,12 +80,13 @@ namespace BulkyWeb.Areas.Admin.Controllers
                             
 
                     }
-
+                    //Menambahkan/update foto baru dan diletakan di path upload
                     using (var upload = new FileStream(Path.Combine(photoPath, fileName), FileMode.Create))
                     {
+                        //Copy file nya ke folder di VS sesuai path nya
                         file.CopyTo(upload);
                     }
-
+                    //menambahkan photo ke database table sql dan ditambahkan path folder VS nya di awal(untuk CRUD)
                     obj.Product.ImgUrl = @"\Image\ProductPhoto\" + fileName;
                 }
                 if(obj.Product.ID == 0)
@@ -132,15 +140,21 @@ namespace BulkyWeb.Areas.Admin.Controllers
         //    return View();
 
         //}
-        #region API CALLS
 
+        //Region atau Area Api Calls dilakukan
+        #region API CALLS
+        
+        //Mendapatkan Data dari product kemudian convert ke format Json
         [HttpGet]
         public IActionResult GetAll()
         {
             List<Product> objList = _Unit.Product.GetAll(IncludeProperti: "Category").ToList();
+            //Mengembalikan dalam format json dan diletakan di Variable Data
             return Json(new {data = objList}) ;
         }
 
+        //Menghapus dara dari table API
+        //Http Delete bearti Action hanya bisa dipanggil dengan method typ httpDelete
         [HttpDelete]
         public IActionResult Delete(int? id)
         {
@@ -149,6 +163,10 @@ namespace BulkyWeb.Areas.Admin.Controllers
             {
                 return Json(new { success = false, message = "No ID Found" });
             }
+
+            //Mencaripath dan meletakan nya ke Oldpath untuk menghapus photo lama
+            //productDelete adalah data phot yang sudah ada
+            //path menjadi wwwroot+productdelete
             var oldpath = Path.Combine(_WebHostEnvironment.WebRootPath, productDelete.ImgUrl.TrimStart('\\'));
             if(System.IO.File.Exists(oldpath))
             {
