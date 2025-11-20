@@ -7,7 +7,7 @@ $(document).ready(function () {
 //LoadTable lewat cdn alias Table API dan otomatis tersusun
 //Menambahkan/Modifikasi method load table CDN
 function loadDataTable() {
-    $('#tblData').DataTable({
+    datatable = $('#tblData').DataTable({
         ajax: {
             //Bearti data didapatkan dari path tersebut
             //berada di admin view, Controller product, dan method product
@@ -43,25 +43,67 @@ function loadDataTable() {
 }
 //Method tamabahan Json
 //Notification
+
 function Delete(url) {
-    Swal.fire({
+    const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+            confirmButton: "btn btn-success",
+            cancelButton: "btn btn-danger"
+        },
+        buttonsStyling: false
+    });
+    swalWithBootstrapButtons.fire({
         title: "Are you sure?",
         text: "You won't be able to revert this!",
         icon: "warning",
         showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
-        confirmButtonText: "Yes, delete it!"
+        confirmButtonText: "Yes, delete it!",
+        cancelButtonText: "No, cancel!",
+        reverseButtons: true
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
                 url: url,
                 type: "DELETE",
-                success: function (data) {
-                    datatable.ajax.reload();
-                    toastr.success(data.message)
-                }
+            });
+
+            swalWithBootstrapButtons.fire({
+                title: "Deleted!",
+                text: "Your file has been deleted.",
+                icon: "success"
+            });
+            datatable.ajax.reload();
+        } else if (
+            /* Read more about handling dismissals below */
+            result.dismiss === Swal.DismissReason.cancel
+        ) {
+            swalWithBootstrapButtons.fire({
+                title: "Cancelled",
+                text: "Your imaginary file is safe :)",
+                icon: "error"
             });
         }
     });
 }
+//function Delete(url) {
+//    Swal.fire({
+//        title: "Are you sure?",
+//        text: "You won't be able to revert this!",
+//        icon: "warning",
+//        showCancelButton: true,
+//        confirmButtonColor: "#3085d6",
+//        cancelButtonColor: "#d33",
+//        confirmButtonText: "Yes, delete it!"
+//    }).then((result) => {
+//        if (result.isConfirmed) {
+//            $.ajax({
+//                url: url,
+//                type: "DELETE",
+//                success: function (data) {
+//                    datatable.ajax.reload();
+//                    toastr.success(data.message)
+//                }
+//            });
+//        }
+//    });
+//}
