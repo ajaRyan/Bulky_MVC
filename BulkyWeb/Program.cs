@@ -3,6 +3,8 @@ using BulkyBook.DataAccess.Repository;
 using BulkyBook.DataAccess.Repository.IRepository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
+using BulkyBook.Utility;
+using Microsoft.AspNetCore.Identity.UI.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,14 +14,22 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<ApplicationDbContext>(
     option=>
     option.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+//Menambahkan service identity, dan menyimpan data identity di database context yang sudah dibuat -> memberitahu program bahwa application db context membantu menggelolah table
+//Default identity menggunakan IdentityUser bawaan dari microsoft
+//builder.Services.AddDefaultIdentity<IdentityUser>().AddEntityFrameworkStores<ApplicationDbContext>();
+//Jika ingin menggunakan role pada identity
+builder.Services.AddIdentity<IdentityUser,IdentityRole>().AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders();
+//Contoh dari identity menggunakan option -> Harus melakukan konfirmasi akun untuk masuk ke aplikasi
+//builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true).AddEntityFrameworkStores<ApplicationDbContext>();
 
-builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true).AddEntityFrameworkStores<ApplicationDbContext>();
 
 //Menambkan Service Interfacae , dan implementasi nya di yakni  Class
 //Note: Scoped Adalah jenis Dependency Injection yang mana service yang sama akan dipanggil tiap dibutuhkan(Course part 69)
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-
-
+builder.Services.AddScoped<IEmailSender, EmailSender>();
+//Menambah kan razor pager service
+//agar project bisa menggunakan page razor dan services nya
+builder.Services.AddRazorPages();
 
 var app = builder.Build();
 
@@ -35,9 +45,13 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
-
+//Menambahkan Middleware Authentication dan Authorization
+app.UseAuthentication();
+//Jika ada otentikasi, maka lanjutkan ke otorisasi
+//Dilakukan Pemberian Hak Akses
 app.UseAuthorization();
-
+//Menambahkan Routing Razor page ke project 
+app.MapRazorPages();
 app.MapControllerRoute(
     name: "default",
     pattern: "{area=Customer}/{controller=Home}/{action=Index}/{id?}");

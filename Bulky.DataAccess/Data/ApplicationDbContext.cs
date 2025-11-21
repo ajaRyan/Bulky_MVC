@@ -14,6 +14,7 @@ namespace BulkyBook.DataAccess.Data
         //Model atau refrensi untuk database menciptakan tabel dalam migrasi
         public DbSet<Category> Categories { get; set; }
         public DbSet<Product> Product { get; set; }
+        public DbSet<ApplicationIdentityUser>ApplicationUser { get; set; }
         //dummy data, membuat data baru di tabel tanpa lewat sql ssms
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
