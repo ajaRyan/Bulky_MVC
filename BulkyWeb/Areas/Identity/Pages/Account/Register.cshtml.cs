@@ -27,6 +27,7 @@ namespace BulkyWeb.Areas.Identity.Pages.Account
 {
     public class RegisterModel : PageModel
     {
+       
         private readonly SignInManager<IdentityUser> _signInManager;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly UserManager<IdentityUser> _userManager;
@@ -106,15 +107,28 @@ namespace BulkyWeb.Areas.Identity.Pages.Account
             [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
             public string ConfirmPassword { get; set; }
 
+
+            //Menambahkan properti Role untuk menampung role yang dipilih di page register.cshtml
             public string Role { get; set; }
+            //Menambahkan properti RoleList untuk menampung list role dari database
             [ValidateNever]
             public IEnumerable<SelectListItem> RoleList { get; set; }
+
+
+            ///Menambahkan properti tambahan untuk InputModel
+            ///Properti di input model akan menjadi properti yang diisi value nya di page Register.cshtml
+            [Required]
+            public string FUllname { get; set; }
+            public string? Provinsi { get; set; }
+            public string? Kota { get; set; }
+            public string? Alamat { get; set; }
+            public string? PhoneNumber { get; set; }
         }
 
-
+       ///dipanggil saat halaman diakses
         public async Task OnGetAsync(string returnUrl = null)
         {
-
+            //Membuat role jika belum ada
             if (!_roleManager.RoleExistsAsync(SD.Role_Admin).GetAwaiter().GetResult())
             {
                 _roleManager.CreateAsync(new IdentityRole(SD.Role_Admin)).GetAwaiter().GetResult();
@@ -123,8 +137,11 @@ namespace BulkyWeb.Areas.Identity.Pages.Account
                 _roleManager.CreateAsync(new IdentityRole(SD.Role_Comp)).GetAwaiter().GetResult();
             }
 
+            ///Menyiapkan data untuk dropdown list role
             Input = new InputModel
             {
+                ///Menampung data role dari database ke properti RoleLis
+                /// new SelectListItem berfungsi untuk mengkonversi data role menjadi bentuk yang bisa ditampilkan di dropdown list
                 RoleList = _roleManager.Roles.Select(r => r.Name).Select(i => new SelectListItem
                 {
                     Text = i,
@@ -147,6 +164,11 @@ namespace BulkyWeb.Areas.Identity.Pages.Account
                 await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
                 await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
                 var result = await _userManager.CreateAsync(user, Input.Password);
+                user.FullName = Input.FUllname;
+                user.Provinsi = Input.Provinsi;
+                user.Kota = Input.Kota;
+                user.Alamat = Input.Alamat;
+                user.PhoneNumber = Input.PhoneNumber;
 
                 if (result.Succeeded)
                 {

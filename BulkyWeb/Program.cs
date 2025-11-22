@@ -23,6 +23,14 @@ builder.Services.AddIdentity<IdentityUser,IdentityRole>().AddEntityFrameworkStor
 //builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true).AddEntityFrameworkStores<ApplicationDbContext>();
 
 
+//Menambahkan Service Cookie untuk mengatur halaman login, logout, dan access denied
+builder.Services.ConfigureApplicationCookie(option => 
+{
+    option.LoginPath = $"/Identity/Account/Login";
+    option.LogoutPath = $"/Identity/Account/Logout";
+    option.AccessDeniedPath = $"/Identity/Account/AccessDenied";
+});
+
 //Menambkan Service Interfacae , dan implementasi nya di yakni  Class
 //Note: Scoped Adalah jenis Dependency Injection yang mana service yang sama akan dipanggil tiap dibutuhkan(Course part 69)
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();

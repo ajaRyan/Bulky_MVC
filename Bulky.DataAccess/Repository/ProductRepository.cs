@@ -9,6 +9,10 @@ using System.Threading.Tasks;
 
 namespace BulkyBook.DataAccess.Repository
 {
+    /// <summary>
+    /// Membuat class repository Product yang menginherite Repository dengan Type Product dan IProductRepository
+    /// Implementasi method Update dari IProductRepository
+    /// </summary>
     public class ProductRepository : Repository<Product>, IProductRepository
     {
         private readonly ApplicationDbContext _Db;

@@ -7,7 +7,12 @@ using System.Threading.Tasks;
 //menciptakan generate method untuk Query Crud Linq
 namespace BulkyBook.DataAccess.Repository.IRepository
 {
-    //Interface bersifat generic(T) dan T di tetapkan sebagai class
+    /// <summary>
+    /// Membuat Generic Interface untuk CRUD Linq
+    /// interface ini akan di Inherit ke Interface lain yang lebih spesifik
+    /// Bersifat Generic dengan Type T yang dibatasi class saja
+    /// </summary>
+    /// <typeparam name="T"></typeparam>
     public interface IRepository<T> where T : class
     {
         //interface method dengan return type IEnumerable = menggulang list dalam list = ibarat nya Tolist();

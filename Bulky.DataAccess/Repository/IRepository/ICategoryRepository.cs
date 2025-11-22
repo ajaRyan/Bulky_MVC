@@ -7,10 +7,13 @@ using System.Threading.Tasks;
 
 namespace BulkyBook.DataAccess.Repository.IRepository
 {
-    //Interface Inheriting interface IRepository dengan Type category
+    /// <summary>
+    /// Membuat Interface untuk repository Category yang menginherite IRepository dengan Type Category
+    /// </summary>
     public interface ICategoryRepository : IRepository<Category>
     {
-        //menambakan Update dan Save ke Interface
+        // Method untuk mengupdate data Company
+        //Dibuat terpisah karena pada IRepository hanya ada method umum seperti Add, Remove, GetAll, dll.
         void Update(Category obj);
        
     }
