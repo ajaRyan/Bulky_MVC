@@ -8,8 +8,9 @@ using System.Threading.Tasks;
 
 namespace BulkyBook.Models.ViewModels
 {
-    //ViewModel Adalah membuat model khusus yang digunakan untuk View Only
-    //Seperti 1 paket yang berisikan beberapa item, ada item yang full ada yang di filter untuk kebutuhan
+    /// <summary>
+    /// Membuat tipe data khusus untuk menampung properti yang memiliki sumber berbeda
+    /// </summary>
     public class ProductVM
     {
         public Product Product { get; set; }

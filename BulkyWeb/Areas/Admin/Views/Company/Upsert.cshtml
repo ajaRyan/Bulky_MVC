@@ -1,0 +1,94 @@
+﻿@model Company
+@{
+	ViewData["Title"] = "Upsert Company";
+}
+<div class="card shadow border-0 my-4">
+	<div class="card-header bg-secondary bg-gradient ml-0 py-3">
+		<div class="row">
+			<div class="col-12 text-center">
+
+				<h2 class="text-white py-2">@(Model.ID != 0 ? "Update" : "Creat") Product</h2>
+			</div>
+		</div>
+	</div>
+	<div class="card-body">
+		@* enctype memungkinkan melakukan file upload *@
+		<form method="post" class="row">
+			<input asp-for="@Model.ID" hidden />
+
+
+			<div class="row">
+				<div class="col-10">
+					<div class="border p-3 mt-4">
+						<div class="row pb-2">
+
+							<br />
+						</div>
+						@*Validasi All*@
+						<div asp-validation-summary="All" class="text-danger"></div>
+						<div class="form-floating py-2 col-12">
+							<input asp-for="@Model.Name" class="form-control border-0 shadow" />
+							<label asp-for="@Model.Name" class=ms-2></label>
+							<span asp-validation-for="@Model.Name" class="text-danger"></span>
+						</div>
+
+						<div asp-validation-summary="All" class="text-danger"></div>
+						<div class="form-floating py-2 col-12">
+							<input asp-for="@Model.Alamat" class="form-control border-0 shadow" />
+							<label asp-for="@Model.Alamat" class=ms-2></label>
+							<span asp-validation-for="@Model.Alamat" class="text-danger"></span>
+						</div>
+
+							<div asp-validation-summary="All" class="text-danger"></div>
+						<div class="form-floating py-2 col-12">
+							<input asp-for="@Model.Kota" class="form-control border-0 shadow" />
+							<label asp-for="@Model.Kota" class=ms-2></label>
+							<span asp-validation-for="@Model.Kota" class="text-danger"></span>
+						</div>
+
+						<div asp-validation-summary="All" class="text-danger"></div>
+						<div class="form-floating py-2 col-12">
+							<input asp-for="@Model.Provinsi" class="form-control border-0 shadow" />
+							<label asp-for="@Model.Provinsi" class=ms-2></label>
+							<span asp-validation-for="@Model.Provinsi" class="text-danger"></span>
+						</div>
+
+							<div asp-validation-summary="All" class="text-danger"></div>
+						<div class="form-floating py-2 col-12">
+							<input asp-for="@Model.KodePos" class="form-control border-0 shadow" />
+							<label asp-for="@Model.KodePos" class=ms-2></label>
+							<span asp-validation-for="@Model.KodePos" class="text-danger"></span>
+						</div>
+
+						<div asp-validation-summary="All" class="text-danger"></div>
+						<div class="form-floating py-2 col-12">
+							<input asp-for="@Model.PhoneNumber" class="form-control border-0 shadow" />
+							<label asp-for="@Model.PhoneNumber" class=ms-2></label>
+							<span asp-validation-for="@Model.PhoneNumber" class="text-danger"></span>
+						</div>
+
+
+						<div class="row pt-2">
+							<div class="col-6 col-md-3">
+								@if (Model.ID != 0)
+								{
+									<button type="submit" class="btn btn-primary form-control">Update</button>
+								}
+								else
+								{
+									<button type="submit" class="btn btn-primary form-control">Creat</button>
+								}
+
+							</div>
+							<div class="col-6 col-md-3">
+								<a asp-controller="Company" asp-action="Index" class="btn btn-outline-primary form-control">Back To List</a>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+
+		</form>
+	</div>
+</div> 

@@ -6,6 +6,10 @@ using System.Threading.Tasks;
 
 namespace BulkyBook.Utility
 {
+    /// <summary>
+    /// Membuat Static Details yang dapat diakses di seluruh project
+    /// Berfungsi menyimpan data konstan seperti Role user
+    /// </summary>
     public static class SD
     {
         public const string Role_Admin = "Admin";

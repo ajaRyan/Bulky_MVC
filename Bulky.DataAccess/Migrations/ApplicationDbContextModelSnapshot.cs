@@ -63,6 +63,80 @@ namespace BulkyBook.DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BulkyBook.Models.Company", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<string>("Alamat")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("KodePos")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Kota")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Provinsi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("ID");
+
+                    b.ToTable("Company");
+
+                    b.HasData(
+                        new
+                        {
+                            ID = 1,
+                            Alamat = "Jl. Merdeka No.1",
+                            KodePos = "10110",
+                            Kota = "Jakarta",
+                            Name = "Abdul Jahal",
+                            PhoneNumber = "081234567890",
+                            Provinsi = "DKI Jakarta"
+                        },
+                        new
+                        {
+                            ID = 2,
+                            Alamat = "Jl. Sudirman No.2",
+                            KodePos = "40111",
+                            Kota = "Bandung",
+                            Name = "Siti Aminah",
+                            PhoneNumber = "089876543210",
+                            Provinsi = "Jawa Barat"
+                        },
+                        new
+                        {
+                            ID = 3,
+                            Alamat = "Jl. Diponegoro No.3",
+                            KodePos = "60112",
+                            Kota = "Surabaya",
+                            Name = "Budi Santoso",
+                            PhoneNumber = "087654321098",
+                            Provinsi = "Jawa Timur"
+                        },
+                        new
+                        {
+                            ID = 4,
+                            Alamat = "Jl. Gatot Subroto No.4",
+                            KodePos = "20113",
+                            Kota = "Medan",
+                            Name = "Dewi Lestari",
+                            PhoneNumber = "086543210987",
+                            Provinsi = "Sumatera Utara"
+                        });
+                });
+
             modelBuilder.Entity("BulkyBook.Models.Product", b =>
                 {
                     b.Property<int>("ID")
@@ -311,12 +385,10 @@ namespace BulkyBook.DataAccess.Migrations
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
                     b.Property<string>("LoginProvider")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("ProviderKey")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("ProviderDisplayName")
                         .HasColumnType("nvarchar(max)");
@@ -353,12 +425,10 @@ namespace BulkyBook.DataAccess.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("LoginProvider")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Name")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Value")
                         .HasColumnType("nvarchar(max)");

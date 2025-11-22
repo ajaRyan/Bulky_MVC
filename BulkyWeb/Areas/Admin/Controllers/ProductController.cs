@@ -2,6 +2,8 @@
 using BulkyBook.DataAccess.Repository.IRepository;
 using BulkyBook.Models;
 using BulkyBook.Models.ViewModels;
+using BulkyBook.Utility;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.DotNet.Scaffolding.Shared.Messaging;
@@ -14,6 +16,7 @@ using System.Linq;
 namespace BulkyWeb.Areas.Admin.Controllers
 {
     [Area("Admin")]
+    [Authorize(Roles = SD.Role_Admin)]
     public class ProductController : Controller
     {
         private readonly IUnitOfWork _Unit;
@@ -29,23 +32,34 @@ namespace BulkyWeb.Areas.Admin.Controllers
             List<Product> objList = _Unit.Product.GetAll(IncludeProperti:"Category").ToList();
             return View(objList);
         }
-
+        /// <summary>
+        /// Crud Create dan Update digabungkan menjadi satu function
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         public IActionResult Upsert(int? id)
         {
+            //Membuat object baru dari ProductVM
             ProductVM Product = new()
             {
                 Product = new Product(),
+
+                //Mengisi ListItem dengan data dari database Category
                 ListItem = _Unit.Category.GetAll().Select(u => new SelectListItem
                 {
                     Text = u.Name,
                     Value = u.ID.ToString()
                 }).ToList()
             };
+
+            //Jika id null atau 0 maka kembalikan view kosong untuk create
             if (id == null || id == 0)
             {
                 
                 return View(Product);
             }
+
+            //Jika id ada maka cari data di database untuk di update dan kembalikan view dengan data yang sudah ada
             else
             {
                 Product.Product = _Unit.Product.Get(u => u.ID == id);

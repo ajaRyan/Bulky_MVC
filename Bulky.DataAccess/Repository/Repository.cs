@@ -12,12 +12,17 @@ using System.Threading.Tasks;
 //Implementasikan Interface IRepository
 namespace BulkyBook.DataAccess.Repository
 {
-    //Class Repository Bersifat generi dan Inheriting IRepository
+    /// <summary>
+    /// Membuat class Repository yang mengimplementasi Interface IRepository
+    /// Jadi class ini akan menjadi class dasar untuk repository lain yang lebih spesifik
+    /// Class Lain tidak perlu mengimplementasi method CRUD lagi karena sudah ada di class ini
+    /// </summary>
+    /// <typeparam name="T"></typeparam>
     public class Repository<T> : IRepository<T> where T : class
     {
-        //Membuat refrence Database
+       
         private readonly ApplicationDbContext _Db;
-        //Yang akan menampung Class pada _Db.class.method = _Db.DbSet.Method
+        //Membuat Dbset yang akan di inisialisasi di constructor
         internal DbSet<T> DbSet;
 
         public Repository(ApplicationDbContext Db)
