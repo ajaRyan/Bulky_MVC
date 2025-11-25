@@ -40,7 +40,7 @@ namespace BulkyWeb.Areas.Admin.Controllers
             }
             if (ModelState.IsValid)
             {
-                _Unit.Category.add(obj);
+                _Unit.Category.Add(obj);
                 _Unit.Save();
                 TempData["Success"] = "Adding Successfully";
                 return RedirectToAction("Index");
@@ -95,7 +95,7 @@ namespace BulkyWeb.Areas.Admin.Controllers
             {
                 return NotFound();
             }
-            _Unit.Category.remove(obj);
+            _Unit.Category.Remove(obj);
             _Unit.Save();
             TempData["Success"] = "Delete Successfully";
             return RedirectToAction("Index");

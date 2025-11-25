@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Linq.Expressions;
 //menciptakan generate method untuk Query Crud Linq
 namespace BulkyBook.DataAccess.Repository.IRepository
 {
@@ -16,15 +11,22 @@ namespace BulkyBook.DataAccess.Repository.IRepository
     public interface IRepository<T> where T : class
     {
         //interface method dengan return type IEnumerable = menggulang list dalam list = ibarat nya Tolist();
-        IEnumerable<T> GetAll(string? IncludeProperti = null);
-        //Mendapatan object yang ada dari list(table) dan di filter dengan kondisi apa menggunakan Func Generic;
-        //Note gak usah dipikirkan kali syntax nya kalo kata course, yang penting ingat
-        T Get(Expression<Func<T, bool>> filter, string? IncludeProperti = null);
-        //Ibarat cuma db.add 
-        void add(T entity);
-        //ibrata db.remove
-        void remove(T entity);
+        /// <summary>
+        /// Expresision yang digunakan disebut expression predicate
+        /// Digunakan untuk membuat query dinamis dengan filter where
+        /// </summary>
+        /// <param name="filter"></param>
+        /// <param name="IncludeProperti"></param>
+        /// <returns></returns>
+        /// 
+        //IncludeProperti = untuk include navigasi properti
+        IEnumerable<T> GetAll(Expression<Func<T, bool>>? filter = null, string? IncludeProperti = null);
+        T Get(Expression<Func<T, bool>> filter, string? IncludeProperti = null, bool isTracked = false);
+        //Ibarat cuma db.Add 
+        void Add(T entity);
+        //ibrata db.Remove
+        void Remove(T entity);
         //ibarat db.removerange
-        void removeRange(IEnumerable<T> entity);
+        void RemoveRange(IEnumerable<T> entity);
     }
 }

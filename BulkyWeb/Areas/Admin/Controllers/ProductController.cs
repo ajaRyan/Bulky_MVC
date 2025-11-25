@@ -105,7 +105,7 @@ namespace BulkyWeb.Areas.Admin.Controllers
                 }
                 if(obj.Product.ID == 0)
                 {
-                    _Unit.Product.add(obj.Product);
+                    _Unit.Product.Add(obj.Product);
                 }
                 else
                 {
@@ -146,7 +146,7 @@ namespace BulkyWeb.Areas.Admin.Controllers
         //    Product obj = _Unit.Product.Get(u => u.ID == id);
         //    if(obj != null)
         //    {
-        //        _Unit.Product.remove(obj);
+        //        _Unit.Product.Remove(obj);
         //        _Unit.Save();
         //        TempData["Success"] = "Deleted Successfully";
         //        return RedirectToAction("Index");
@@ -186,7 +186,7 @@ namespace BulkyWeb.Areas.Admin.Controllers
             {
                 System.IO.File.Delete(oldpath);
             }
-            _Unit.Product.remove(productDelete);
+            _Unit.Product.Remove(productDelete);
             _Unit.Save();
 
             return Json(new { success = true, message = "Delete Is SuccessFull" });

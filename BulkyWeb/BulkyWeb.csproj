@@ -7,6 +7,30 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Content Include="wwwroot\Course\course_9\.NET 8 NEW Course\images\book.png" />
+    <Content Include="wwwroot\Course\course_9\.NET 8 NEW Course\images\cotton candy back.jpg" />
+    <Content Include="wwwroot\Course\course_9\.NET 8 NEW Course\images\cotton candy.jpg" />
+    <Content Include="wwwroot\Course\course_9\.NET 8 NEW Course\images\dark skies back.jpg" />
+    <Content Include="wwwroot\Course\course_9\.NET 8 NEW Course\images\dark skies.jpg" />
+    <Content Include="wwwroot\Course\course_9\.NET 8 NEW Course\images\fortune of time back.jpg" />
+    <Content Include="wwwroot\Course\course_9\.NET 8 NEW Course\images\fortune of time.jpg" />
+    <Content Include="wwwroot\Course\course_9\.NET 8 NEW Course\images\lawn_leaf.jpg" />
+    <Content Include="wwwroot\Course\course_9\.NET 8 NEW Course\images\leaves and wonder back.jpg" />
+    <Content Include="wwwroot\Course\course_9\.NET 8 NEW Course\images\leaves and wonders.jpg" />
+    <Content Include="wwwroot\Course\course_9\.NET 8 NEW Course\images\rock in the ocean back.jpg" />
+    <Content Include="wwwroot\Course\course_9\.NET 8 NEW Course\images\rock in the ocean.jpg" />
+    <Content Include="wwwroot\Course\course_9\.NET 8 NEW Course\images\vanish in the sunset back.jpg" />
+    <Content Include="wwwroot\Course\course_9\.NET 8 NEW Course\images\vanish in the sunset.jpg" />
+    <Content Include="wwwroot\Course\course_9\.NET 8 NEW Course\Snippets\Section 10 - Shopping Cart\Shopping Cart UI.txt" />
+    <Content Include="wwwroot\Course\course_9\.NET 8 NEW Course\Snippets\Section 10 - Shopping Cart\Summary UI.txt" />
+    <Content Include="wwwroot\Course\course_9\.NET 8 NEW Course\Snippets\Section 11\Confirmation UI.txt" />
+    <Content Include="wwwroot\Course\course_9\.NET 8 NEW Course\Snippets\Section 12 - Order Managment\Order Details UI.txt" />
+    <Content Include="wwwroot\Course\course_9\.NET 8 NEW Course\Snippets\Section 4 - N-Tier Architecture\site.css" />
+    <Content Include="wwwroot\Course\course_9\.NET 8 NEW Course\Snippets\Section 6 - Product\Seed Products.txt" />
+    <Content Include="wwwroot\Course\course_9\.NET 8 NEW Course\Snippets\Section 7 - Home Page and Details\1 Details UI.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="8.0.11" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.21" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.11" />
@@ -25,6 +49,10 @@
   <ItemGroup>
     <Folder Include="Areas\Identity\Data\" />
     <Folder Include="wwwroot\Image\ProductPhoto\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="wwwroot\Course\course_9\.NET 8 NEW Course\Bulky Book - Final.pptx" />
   </ItemGroup>
 
 </Project>

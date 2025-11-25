@@ -46,7 +46,7 @@ namespace BulkyWeb.Areas.Admin.Controllers
                 if(Obj.ID == 0)
                 {
                     //Create
-                    _Unit.Company.add(Obj);
+                    _Unit.Company.Add(Obj);
                     TempData["success"] = "Company created successfully";
                 }
                 else
@@ -80,7 +80,7 @@ namespace BulkyWeb.Areas.Admin.Controllers
             {
                 return Json(new { success = false, message = "Error while deleting" });
             }
-            _Unit.Company.remove(obj);
+            _Unit.Company.Remove(obj);
             _Unit.Save();
             return Json(new { success = true, message = "Delete Successful" });
         }
