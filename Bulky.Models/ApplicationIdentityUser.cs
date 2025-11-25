@@ -1,14 +1,11 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using System;
-using System.Collections.Generic;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace BulkyBook.Models
 {
-    public class ApplicationIdentityUser: IdentityUser
+    public class ApplicationIdentityUser : IdentityUser
     {
         [Required]
         public string FullName { get; set; }
@@ -18,6 +15,10 @@ namespace BulkyBook.Models
         public string? Provinsi { get; set; }
         public string? Kodepos { get; set; }
 
+        public int? CompanyID { get; set; }
+        [ForeignKey("CompanyID")]
+        [ValidateNever]
+        public Company Company { get; set; }
 
 
     }

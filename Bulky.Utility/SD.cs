@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace BulkyBook.Utility
+﻿namespace BulkyBook.Utility
 {
     /// <summary>
     /// Membuat Static Details yang dapat diakses di seluruh project
@@ -16,6 +10,18 @@ namespace BulkyBook.Utility
         public const string Role_Employee = "Employee";
         public const string Roole_Cust = "Customer";
         public const string Role_Comp = "Company";
-        
+
+        public const string StatusPending = "Pending";
+        public const string StatusApproved = "Approved";
+        public const string InProcess = "Processing";
+        public const string Shipped = "Shipped";
+        public const string Cancelled = "Cancelled";
+        public const string Refunded = "Refunded";
+
+        public const string PaymentStatusPending = "Pending";
+        public const string PaymentStatusApproved = "Approved";
+        public const string PaymentStatusDelayedPayment = "ApprovedForDelayedPayment";
+        public const string PaymentStatusRejected = "Rejected";
+
     }
 }
