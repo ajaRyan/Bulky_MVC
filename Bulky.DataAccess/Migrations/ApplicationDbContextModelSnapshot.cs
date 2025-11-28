@@ -209,6 +209,9 @@ namespace BulkyBook.DataAccess.Migrations
                     b.Property<DateTime>("PaymentDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("PaymentID")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("PaymentIntentID")
                         .HasColumnType("nvarchar(max)");
 
@@ -221,6 +224,9 @@ namespace BulkyBook.DataAccess.Migrations
 
                     b.Property<string>("Provinsi")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SessionID")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("ShippingDate")

@@ -38,5 +38,8 @@ namespace BulkyBook.Models
         public string KodePos { get; set; }
         [Required]
         public string Name { get; set; }
+
+        public string? SessionID { get; set; }
+        public string? PaymentID { get; set; }
     }
 }

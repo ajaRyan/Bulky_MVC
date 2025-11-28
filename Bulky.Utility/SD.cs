@@ -11,6 +11,7 @@
         public const string Roole_Cust = "Customer";
         public const string Role_Comp = "Company";
 
+        //Order Status
         public const string StatusPending = "Pending";
         public const string StatusApproved = "Approved";
         public const string InProcess = "Processing";
@@ -18,6 +19,7 @@
         public const string Cancelled = "Cancelled";
         public const string Refunded = "Refunded";
 
+        //Payment Status
         public const string PaymentStatusPending = "Pending";
         public const string PaymentStatusApproved = "Approved";
         public const string PaymentStatusDelayedPayment = "ApprovedForDelayedPayment";

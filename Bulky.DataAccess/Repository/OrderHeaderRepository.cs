@@ -15,9 +15,20 @@ namespace BulkyBook.DataAccess.Repository
 
 
 
-        public void Update(OrderDetail obj)
+        public void Update(OrderHeader obj)
         {
-            _db.OrderDetails.Update(obj);
+            _db.OrderHeaders.Update(obj);
         }
+        public void UpdateStatus(int id, string status)
+        {
+            var orderFromDb = _db.OrderHeaders.FirstOrDefault(u => u.ID == id);
+            if (orderFromDb != null)
+            {
+                orderFromDb.OrderStatus = status;
+                Update(orderFromDb);
+            }
+        }
+
+
     }
 }

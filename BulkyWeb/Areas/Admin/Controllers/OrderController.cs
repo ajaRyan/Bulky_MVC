@@ -1,12 +1,19 @@
 ﻿using BulkyBook.DataAccess.Repository.IRepository;
+using BulkyBook.Models;
+using BulkyBook.Models.ViewModels;
+using BulkyBook.Utility;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BulkyWeb.Areas.Admin.Controllers
 {
     [Area("Admin")]
+    [Authorize]
     public class OrderController : Controller
     {
         private readonly IUnitOfWork _unitOfWork;
+        [BindProperty]
+        public OrderVM OrderVM { get; set; }
         public OrderController(IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
@@ -16,12 +23,78 @@ namespace BulkyWeb.Areas.Admin.Controllers
             return View();
         }
 
+        public IActionResult Details(int id)
+        {
+            OrderVM = new()
+            {
+                OrderHeader = _unitOfWork.OrderHeader.Get(u => u.ID == id, IncludeProperti: "ApplicationUser"),
+                OrderDetail = _unitOfWork.OrderDetail.GetAll(u => u.OrderHeaderID == id, IncludeProperti: "Product")
+            };
+            return View(OrderVM);
+        }
+
+        public IActionResult UpdateOrder()
+        {
+            var OrderHeaderFromDb = _unitOfWork.OrderHeader.Get(u => u.ID == OrderVM.OrderHeader.ID);
+            OrderHeaderFromDb.Name = OrderVM.OrderHeader.Name;
+            OrderHeaderFromDb.PhoneNumber = OrderVM.OrderHeader.PhoneNumber;
+            OrderHeaderFromDb.Alamat = OrderVM.OrderHeader.Alamat;
+            OrderHeaderFromDb.Kota = OrderVM.OrderHeader.Kota;
+            OrderHeaderFromDb.Provinsi = OrderVM.OrderHeader.Provinsi;
+            OrderHeaderFromDb.KodePos = OrderVM.OrderHeader.KodePos;
+            OrderHeaderFromDb.Carrier = OrderVM.OrderHeader.Carrier;
+            OrderHeaderFromDb.TrackingNumber = OrderVM.OrderHeader.TrackingNumber;
+            _unitOfWork.OrderHeader.Update(OrderHeaderFromDb);
+            TempData["Success"] = "Update order is successFully";
+            _unitOfWork.Save();
+            return RedirectToAction(nameof(Details));
+        }
+        [HttpPost]
+        [Authorize(Roles = SD.Role_Admin + "," + SD.Role_Employee)]
+        public IActionResult StartProccess()
+        {
+            _unitOfWork.OrderHeader.UpdateStatus(OrderVM.OrderHeader.ID, SD.InProcess);
+            _unitOfWork.Save();
+            TempData["Success"] = "Order is now In Process";
+            return RedirectToAction(nameof(Details), new { id = OrderVM.OrderHeader.ID });
+        }
 
         #region API CALLS
         [HttpGet]
-        public IActionResult GetAll()
+        public IActionResult GetAll(string status)
         {
-            var orderHeaderList = _unitOfWork.OrderHeader.GetAll(IncludeProperti: "ApplicationUser").ToList();
+            IEnumerable<OrderHeader> orderHeaderList;
+
+
+            if (User.IsInRole(SD.Role_Admin) || User.IsInRole(SD.Role_Employee))
+            {
+                orderHeaderList = _unitOfWork.OrderHeader.GetAll(IncludeProperti: "ApplicationUser");
+            }
+            else
+            {
+                var claimsIdentity = (System.Security.Claims.ClaimsIdentity)User.Identity;
+                var UserID = claimsIdentity.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier).Value;
+
+                orderHeaderList = _unitOfWork.OrderHeader.GetAll(u => u.ApplicationUserID == UserID, IncludeProperti: "ApplicationUser");
+            }
+            switch (status)
+            {
+                case "Inprocess":
+                    orderHeaderList = orderHeaderList.Where(u => u.OrderStatus == SD.InProcess).ToList();
+                    break;
+                case "Pending":
+                    orderHeaderList = orderHeaderList.Where(u => u.PaymentStatus == SD.PaymentStatusDelayedPayment).ToList();
+                    break;
+                case "Complete":
+                    orderHeaderList = orderHeaderList.Where(u => u.OrderStatus == SD.Shipped).ToList();
+                    break;
+                case "Aproved":
+                    orderHeaderList = orderHeaderList.Where(u => u.OrderStatus == SD.StatusApproved).ToList();
+                    break;
+                default:
+
+                    break;
+            }
             return Json(new { data = orderHeaderList });
         }
         #endregion
