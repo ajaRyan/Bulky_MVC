@@ -1,23 +1,83 @@
 ﻿@using BulkyBook.Models
-@model List<Product>;
+
+
+	@* Membuat dynamic css berdasarkan query string *@
+@{
+	var status = Context.Request.Query["Status"];
+	var Inprocess = "text-primary";
+	var Pending = "text-primary";
+	var Complete = "text-primary";
+	var Aproved = "text-primary";
+	var All = "text-primary";
+	///Menentukan status aktif berdasarkan query string
+	switch(status)
+	{
+		case "Inprocess":
+			Inprocess = "Active text-white bg-primary";
+			break;
+		case "Pending":
+			Pending = "Active text-white bg-primary";
+			break;
+		case "Complete":
+			Complete = "Active text-white bg-primary";
+			break;
+		case "Aproved":
+			Aproved = "Active text-white bg-primary";
+			break;
+		default:
+			All = "Active text-white bg-primary";
+			break;
+	}
+	///Variable digunkanakan di class list-group-item
+}
 
 
 <div class="card shadow border-0 mt-4">
 	<div class="card-header bg-secondary bg-gradient ml-0 py-3">
 		<div class="row">
 			<div class="col-12 text-center">
-				<h2 class="text-white py-2"> Product</h2>
+				<h2 class="text-white py-2"> Order Management</h2>
 			</div>
 		</div>
 	</div>
 	<div class="card-body">
+		<div class="d-flex justify-content-between pb-5 pt-2">
+			<span></span>
+			<ul class="list-group list-group-horizontal-sm">
+				<a style="text-decoration:none" asp-controller="Order" asp-action="Index" asp-route-Status="Inprocess">
+				<li class="list-group-item @Inprocess">
+					InProccess
+				</li>
+				</a>
+				<a style="text-decoration:none" asp-controller="Order" asp-action="Index" asp-route-Status="Pending">
+				<li class="list-group-item @Pending">
+					Pending
+				</li>
+				</a>
+				<a style="text-decoration:none" asp-controller="Order" asp-action="Index" asp-route-Status="Complete">
+				<li class="list-group-item @Complete">
+					Complete
+				</li>
+				</a>
+				<a style="text-decoration:none" asp-controller="Order" asp-action="Index" asp-route-Status="Aproved">
+				<li class="list-group-item @Aproved">
+					Aproved
+				</li>
+				</a>
+				<a style="text-decoration:none" asp-controller="Order" asp-action="Index" asp-route-Status="All">
+				<li class="list-group-item @All">
+					All
+				</li>
+				</a>
+
+
+			</ul>
+		</div>
 		<div class="row pb-4">
 			<div class="col-6">
-				<h2 class="text-primary">Product</h2>
+				<h2 class="text-primary">Order</h2>
 			</div>
-			<div class="col-6 text-end">
-				<a asp-controller="Product" asp-action="Upsert" class="btn btn-primary"><i class="bi bi-plus-circle">Add Product</i></a>
-			</div>
+			
 		</div>
 
 
@@ -34,7 +94,7 @@
 						Phone Number
 					</th>
 					<th>
-						Email 
+						Email
 					</th>
 					<th>
 						Status

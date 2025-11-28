@@ -18,6 +18,8 @@ namespace BulkyBook.Models
         [ValidateNever]
         public ApplicationIdentityUser ApplicationUser { get; set; }
 
+        //Tidak akan disimpan di database
+        //Properti digunakan seperti variable untuk menyimpan harga/nilai sementeara untuk membantu operasi CRUD
         [NotMapped]
         public double Price { get; set; }
     }
