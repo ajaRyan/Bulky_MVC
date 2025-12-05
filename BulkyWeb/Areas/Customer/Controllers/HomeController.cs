@@ -1,5 +1,6 @@
 using BulkyBook.DataAccess.Repository.IRepository;
 using BulkyBook.Models;
+using BulkyBook.Utility;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
@@ -18,9 +19,15 @@ namespace BulkyWeb.Areas.Customer.Controllers
             _logger = logger;
             _unitOfWork = unitOfWork;
         }
-
         public IActionResult Index()
         {
+            var claimsIdentity = (ClaimsIdentity)User.Identity;
+            var claim = claimsIdentity.FindFirst(ClaimTypes.NameIdentifier);
+            if (claim != null)
+            {
+                int count = _unitOfWork.ShoppingCart.GetAll(u => u.ApplicationUserID == claim.Value).Count();
+                HttpContext.Session.SetInt32(SD.SessionCart, count);
+            }
 
             IEnumerable<Product> productList = _unitOfWork.Product.GetAll(IncludeProperti: "Category");
             var culture = System.Globalization.CultureInfo.GetCultureInfo("id-ID");
@@ -61,9 +68,12 @@ namespace BulkyWeb.Areas.Customer.Controllers
                 //Untuk Suatu alasan entitas baru harus memiliki ID 0 karna entah kenapa memiliki value ID 4
                 shopingCart.ID = 0;
                 _unitOfWork.ShoppingCart.Add(shopingCart);
+                //Sebelum menyimpan Session harus di update dulu agar tidak null referencenya
+                _unitOfWork.Save();
+                ///Memperbarui session dengan key SD.SessionCart, jadi disimpan di key data session nya
+                HttpContext.Session.SetInt32(SD.SessionCart, _unitOfWork.ShoppingCart.GetAll(u => u.ApplicationUserID == UserID).Count());
                 TempData["success"] = "Product added to cart successfully";
             }
-            _unitOfWork.Save();
             return RedirectToAction(nameof(Index));
         }
 

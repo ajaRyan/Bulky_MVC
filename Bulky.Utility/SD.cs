@@ -25,5 +25,8 @@
         public const string PaymentStatusDelayedPayment = "ApprovedForDelayedPayment";
         public const string PaymentStatusRejected = "Rejected";
 
+        //Digunakan untuk menyimpan session cart agar key nya konsisten di seluruh project
+        public const string SessionCart = "SessionShoppingCart";
+
     }
 }

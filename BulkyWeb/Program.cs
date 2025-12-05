@@ -1,10 +1,10 @@
 using BulkyBook.DataAccess.Data;
 using BulkyBook.DataAccess.Repository;
 using BulkyBook.DataAccess.Repository.IRepository;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Identity;
 using BulkyBook.Utility;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,23 +12,38 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 //menambahkan servic dbcontext, dan source contextnya, kemudian option akan mengantur jenis service server apa yang digunakan dan apa koneksi stringnya
 builder.Services.AddDbContext<ApplicationDbContext>(
-    option=>
+    option =>
     option.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 //Menambahkan service identity, dan menyimpan data identity di database context yang sudah dibuat -> memberitahu program bahwa application db context membantu menggelolah table
 //Default identity menggunakan IdentityUser bawaan dari microsoft
 //builder.Services.AddDefaultIdentity<IdentityUser>().AddEntityFrameworkStores<ApplicationDbContext>();
 //Jika ingin menggunakan role pada identity
-builder.Services.AddIdentity<IdentityUser,IdentityRole>().AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders();
+builder.Services.AddIdentity<IdentityUser, IdentityRole>().AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders();
 //Contoh dari identity menggunakan option -> Harus melakukan konfirmasi akun untuk masuk ke aplikasi
 //builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true).AddEntityFrameworkStores<ApplicationDbContext>();
 
 
 //Menambahkan Service Cookie untuk mengatur halaman login, logout, dan access denied
-builder.Services.ConfigureApplicationCookie(option => 
+builder.Services.ConfigureApplicationCookie(option =>
 {
     option.LoginPath = $"/Identity/Account/Login";
     option.LogoutPath = $"/Identity/Account/Logout";
     option.AccessDeniedPath = $"/Identity/Account/AccessDenied";
+});
+
+///Menambahkan Service Session
+///Session adalah cara menyimpan data user sementara selama user tersebut mengakses aplikasi web
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+builder.Services.AddAuthentication().AddFacebook(options =>
+{
+    options.AppId = "REDACTED_FACEBOOK_APP_ID";
+    options.AppSecret = "REDACTED_FACEBOOK_APP_SECRET";
 });
 
 //Menambkan Service Interfacae , dan implementasi nya di yakni  Class
@@ -58,6 +73,8 @@ app.UseAuthentication();
 //Jika ada otentikasi, maka lanjutkan ke otorisasi
 //Dilakukan Pemberian Hak Akses
 app.UseAuthorization();
+//Menambahkan Middleware Session
+app.UseSession();
 //Menambahkan Routing Razor page ke project 
 app.MapRazorPages();
 app.MapControllerRoute(
