@@ -1,7 +1,7 @@
 ﻿@using System.Globalization
 @model OrderVM
 <form method="post">
-	<br />
+	<input type="hidden" asp-for="OrderHeader.ID" /><br />@*Karena menggunakan BIND Properti, pastikan properti yang di bind ada di dalam form dengan input hidden agar nilainya tidak null saat postback *@
 	<div class="container">
 		<div class="card">
 			<div class="card-header bg-dark text-light ml-0">
@@ -43,7 +43,7 @@
 								<div class="col-9">
 									@if (User.IsInRole(SD.Role_Admin) || User.IsInRole(SD.Role_Employee))
 									{
-										<input asp-for="OrderHeader.PhoneNumber" type="text" class="form-control" />
+										<input asp-for="@Model.OrderHeader.PhoneNumber" type="text" class="form-control" />
 										<span asp-validation-for="OrderHeader.PhoneNumber" class="text-danger"></span>
 									}
 									else
@@ -130,7 +130,7 @@
 								<div class="col-9">
 									@if (User.IsInRole(SD.Role_Admin) || User.IsInRole(SD.Role_Employee))
 									{
-										<input asp-for="OrderHeader.Carrier" type="text" class="form-control" />
+										<input asp-for="OrderHeader.Carrier" id="Carrier" type="text" class="form-control" />
 										<span asp-validation-for="OrderHeader.Carrier" class="text-danger"></span>
 									}
 									else
@@ -145,7 +145,7 @@
 								<div class="col-9">
 									@if (User.IsInRole(SD.Role_Admin) || User.IsInRole(SD.Role_Employee))
 									{
-										<input asp-for="OrderHeader.TrackingNumber" type="text" class="form-control" />
+										<input asp-for="OrderHeader.TrackingNumber" id="TrackingNumber" type="text" class="form-control" />
 										<span asp-validation-for="OrderHeader.TrackingNumber" class="text-danger"></span>
 									}
 									else
@@ -226,7 +226,7 @@
 								<span class="text-primary">Order Summary</span>
 							</h4>
 
-							<label class="btn btn-outline-primary form-control my-2">@Model.OrderHeader.OrderStatus</label>
+							<label class=" text-center text-primary form-control my-2">@Model.OrderHeader.OrderStatus</label>
 
 							<ul class="list-group mb-3">
 								@foreach (var Detail in Model.OrderDetail)
@@ -260,21 +260,21 @@
 
 							@if (Model.OrderHeader.PaymentStatus == SD.PaymentStatusDelayedPayment && Model.OrderHeader.OrderStatus == SD.Shipped)
 							{
-								<button type="submit" class="btn btn-success form-control my-1" value="Pay Now">Pay Now</button>
+								<button type="submit" class="btn btn-success form-control my-1" >Pay Now</button>
 							}
 							@if (User.IsInRole(SD.Role_Admin) || User.IsInRole(SD.Role_Employee))
 							{
 								@if (Model.OrderHeader.OrderStatus == SD.StatusApproved)
 								{
-									<button type="submit" asp-action="StartProccess" class="btn btn-primary form-control my-1" value="Start Processing">Start Processing</button>
+									<button type="submit" asp-action="StartProccess" class="btn btn-primary form-control my-1" >Start Processing</button>
 								}
 								@if (Model.OrderHeader.OrderStatus == SD.StatusPending)
 								{
-									<button type="submit" class="btn btn-primary form-control my-1" value="Ship Order">Ship Order</button>
+									<button type="submit" asp-action="ShipOrder" onclick="return validateInput()" class="btn btn-primary form-control my-1">Ship Order</button>
 								}
 								@if (Model.OrderHeader.OrderStatus != SD.Refunded && Model.OrderHeader.OrderStatus != SD.Cancelled && Model.OrderHeader.OrderStatus != SD.Shipped)
 								{
-									<button type="submit" class="btn btn-danger form-control my-1" value="Cancel Order">Cancel Order</button>
+									<button type="submit" class="btn btn-danger form-control my-1">Cancel Order</button>
 								}
 							}
 
@@ -286,3 +286,30 @@
 		</div>
 	</div>
 </form>
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+	<script>
+		function validateInput() {
+			if(document.getElementById("TrackingNumber").value == ""){
+			swal.fire({
+				title: "Tracking Number is empty!",
+				text: "Please update the tracking number before shipping the order.",
+				icon: "warning",
+				button: "OK",
+			});
+			return false;
+			}
+			if(document.getElementById("Carrier").value == ""){
+				swal.fire({
+					title: "Carrier Number is empty!",
+					text: "Please update the Carrier number before shipping the order.",
+					icon: "warning",
+					button: "OK",
+				});
+				return false;
+			}
+			return true;
+		}
+
+	</script>
+}

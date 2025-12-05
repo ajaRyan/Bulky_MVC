@@ -25,9 +25,19 @@ namespace BulkyWeb.Areas.Admin.Controllers
 
         public IActionResult Details(int id)
         {
+            var orderHeader = _unitOfWork.OrderHeader.Get(u => u.ID == id, IncludeProperti: "ApplicationUser");
+            if (orderHeader == null)
+            {
+                // Option 1: Redirect to a not found page
+                return NotFound();
+
+                // Option 2: Show a custom error view/message
+                // return View("OrderNotFound");
+            }
+
             OrderVM = new()
             {
-                OrderHeader = _unitOfWork.OrderHeader.Get(u => u.ID == id, IncludeProperti: "ApplicationUser"),
+                OrderHeader = orderHeader,
                 OrderDetail = _unitOfWork.OrderDetail.GetAll(u => u.OrderHeaderID == id, IncludeProperti: "Product")
             };
             return View(OrderVM);
@@ -56,6 +66,33 @@ namespace BulkyWeb.Areas.Admin.Controllers
             _unitOfWork.OrderHeader.UpdateStatus(OrderVM.OrderHeader.ID, SD.InProcess);
             _unitOfWork.Save();
             TempData["Success"] = "Order is now In Process";
+            return RedirectToAction(nameof(Details), new { id = OrderVM.OrderHeader.ID });
+        }
+        [HttpPost]
+        [Authorize(Roles = SD.Role_Admin + "," + SD.Role_Employee)]
+        public IActionResult ShipOrder()
+        {
+            var orderHeader = _unitOfWork.OrderHeader.Get(u => u.ID == OrderVM.OrderHeader.ID);
+            orderHeader.TrackingNumber = OrderVM.OrderHeader.TrackingNumber;
+            orderHeader.Carrier = OrderVM.OrderHeader.Carrier;
+            orderHeader.OrderStatus = SD.Shipped;
+            if (orderHeader.PaymentStatus == SD.PaymentStatusDelayedPayment)
+            {
+                orderHeader.paymentDateDue = DateOnly.FromDateTime(DateTime.Now.AddDays(30));
+
+            }
+            _unitOfWork.OrderHeader.Update(orderHeader);
+            _unitOfWork.Save();
+            TempData["Success"] = "Order is now Shipped";
+            return RedirectToAction(nameof(Details), new { id = OrderVM.OrderHeader.ID });
+        }
+        [HttpPost]
+        [Authorize(Roles = SD.Role_Admin + "," + SD.Role_Employee)]
+        public IActionResult CancelOrder()
+        {
+            _unitOfWork.OrderHeader.UpdateStatus(OrderVM.OrderHeader.ID, SD.Cancelled);
+            _unitOfWork.Save();
+            TempData["Success"] = "Order is now Cancelled";
             return RedirectToAction(nameof(Details), new { id = OrderVM.OrderHeader.ID });
         }
 

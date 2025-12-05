@@ -80,10 +80,9 @@
 					<button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
 				</form>
 			</div>
-			<div class="col-md-12 col-md-offset-2">
+			<div class="col-md-12 col-md-offset-2 p-2 text-center">
 				<section>
 					<p class="d-flex divider-text pt-4">or</p>
-					<h3>Use another service to register.</h3>
 					@{
 						if ((Model.ExternalLogins?.Count ?? 0) == 0)
 						{
