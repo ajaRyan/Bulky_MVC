@@ -189,24 +189,31 @@ namespace BulkyWeb.Areas.Customer.Controllers
         }
         public IActionResult Decreased(int CartID)
         {
-            var cartItemDb = _unitOfWork.ShoppingCart.Get(u => u.ID == CartID);
+            //Set isTracked true agar entity yang diambil bisa langsung dihapus tanpa harus memanggil fungsi update
+            var cartItemDb = _unitOfWork.ShoppingCart.Get(u => u.ID == CartID, isTracked: true);
             if (cartItemDb.Count <= 1)
             {
                 //Remove The Item
                 _unitOfWork.ShoppingCart.Remove(cartItemDb);
+                HttpContext.Session.SetInt32(SD.SessionCart,
+            _unitOfWork.ShoppingCart.GetAll(u => u.ApplicationUserID == cartItemDb.ApplicationUserID).Count() - 1);
             }
             else
             {
                 cartItemDb.Count -= 1;
                 _unitOfWork.ShoppingCart.Update(cartItemDb);
-                _unitOfWork.Save();
             }
+            _unitOfWork.Save();
+
             return RedirectToAction(nameof(Index));
 
         }
         public IActionResult Remove(int CartID)
         {
-            var cartItemDb = _unitOfWork.ShoppingCart.Get(u => u.ID == CartID);
+            //Set isTracked true agar entity yang diambil bisa langsung dihapus tanpa harus memanggil fungsi update
+            var cartItemDb = _unitOfWork.ShoppingCart.Get(u => u.ID == CartID, isTracked: true);
+            HttpContext.Session.SetInt32(SD.SessionCart,
+                _unitOfWork.ShoppingCart.GetAll(u => u.ApplicationUserID == cartItemDb.ApplicationUserID).Count() - 1);
             _unitOfWork.ShoppingCart.Remove(cartItemDb);
             _unitOfWork.Save();
             return RedirectToAction(nameof(Index));

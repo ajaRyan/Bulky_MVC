@@ -1,4 +1,7 @@
-﻿<!DOCTYPE html>
+﻿@* Import namespace dibawag sebelum melakukan service session *@
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+<!DOCTYPE html>
 <html lang="en">
 <head>
 	<meta charset="utf-8" />
@@ -51,17 +54,18 @@
 
 									<li><hr class="dropdown-divider"></li>
 									<li><a class="dropdown-item" href="#">Something else here</a></li>
-									
+
 									<li><hr class="dropdown-divider"></li>
 									<li><a class="dropdown-item" href="#">Something else here</a></li>
 								</ul>
 							</li>
 						}
+
 						<li class="nav-item">
 							<a class="nav-link " asp-area="Customer" asp-controller="Cart" asp-action="Index">
-								<i class="bi bi-cart"></i> &nbsp; (0)
+								@await Component.InvokeAsync("ShoppingCart")
 							</a>
-						</li>
+
 					</ul>
 					<partial name="_LoginPartial" />
 
