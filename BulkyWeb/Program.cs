@@ -1,4 +1,5 @@
 using BulkyBook.DataAccess.Data;
+using BulkyBook.DataAccess.DbInitializer;
 using BulkyBook.DataAccess.Repository;
 using BulkyBook.DataAccess.Repository.IRepository;
 using BulkyBook.Utility;
@@ -45,7 +46,8 @@ builder.Services.AddAuthentication().AddFacebook(options =>
     options.AppId = "4196975840570962";
     options.AppSecret = "a0faf7d673355fa928c0ae65c16f1f90";
 });
-
+//Menambahkan Service DbInitializer
+builder.Services.AddScoped<IDbInitializer, DbInitializer>();
 //Menambkan Service Interfacae , dan implementasi nya di yakni  Class
 //Note: Scoped Adalah jenis Dependency Injection yang mana service yang sama akan dipanggil tiap dibutuhkan(Course part 69)
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -75,6 +77,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 //Menambahkan Middleware Session
 app.UseSession();
+//Memanggil fungsi seed database
+seedDatabase();
 //Menambahkan Routing Razor page ke project 
 app.MapRazorPages();
 app.MapControllerRoute(
@@ -82,3 +86,13 @@ app.MapControllerRoute(
     pattern: "{area=Customer}/{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
+
+void seedDatabase()
+{
+    using (var scope = app.Services.CreateScope())
+    {
+        var db = scope.ServiceProvider.GetRequiredService<IDbInitializer>();
+        //melakukan migrasi secara otomatis
+        db.Initialize();
+    }
+}   
