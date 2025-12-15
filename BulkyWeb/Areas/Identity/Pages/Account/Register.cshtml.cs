@@ -215,7 +215,7 @@ namespace BulkyWeb.Areas.Identity.Pages.Account
                     }
                     else
                     {
-                        if (Input.Role == SD.Role_Admin || Input.Role == SD.Role_Employee)
+                        if (User.IsInRole(SD.Role_Admin))
                         {
                             return LocalRedirect(returnUrl);
                         }

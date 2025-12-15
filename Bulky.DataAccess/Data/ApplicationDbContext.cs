@@ -31,9 +31,9 @@ namespace BulkyBook.DataAccess.Data
                 );
             base.OnModelCreating(modelBuilder);
             modelBuilder.Entity<Product>().HasData(
-                new Product { ID = 1, Author = "Abdul Jahal", Description = "Horror", ISBN = "qwertyu", ListPrice = 100, price = 20, Price100 = 10, Price50 = 15, Title = "Pirrate of Carrabian", CategoryID = 1, ImgUrl = "" },
-                new Product { ID = 2, Author = "Abdul Jahal", Description = "Horror", ISBN = "qwertyuiop", ListPrice = 100, price = 20, Price100 = 10, Price50 = 15, Title = "Pirrate of Carrabian", CategoryID = 2, ImgUrl = "" },
-                new Product { ID = 3, Author = "Abdul Jahal", Description = "Horror", ISBN = "qwert", ListPrice = 100, price = 20, Price100 = 10, Price50 = 15, Title = "Pirrate of Carrabian", CategoryID = 3, ImgUrl = "" }
+                new Product { ID = 1, Author = "Abdul Jahal", Description = "Horror", ISBN = "qwertyu", ListPrice = 100, price = 20, Price100 = 10, Price50 = 15, Title = "Pirrate of Carrabian", CategoryID = 1 },
+                new Product { ID = 2, Author = "Abdul Jahal", Description = "Horror", ISBN = "qwertyuiop", ListPrice = 100, price = 20, Price100 = 10, Price50 = 15, Title = "Pirrate of Carrabian", CategoryID = 2},
+                new Product { ID = 3, Author = "Abdul Jahal", Description = "Horror", ISBN = "qwert", ListPrice = 100, price = 20, Price100 = 10, Price50 = 15, Title = "Pirrate of Carrabian", CategoryID = 3}
                 );
             base.OnModelCreating(modelBuilder);
             modelBuilder.Entity<Company>().HasData(

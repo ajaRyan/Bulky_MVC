@@ -15,7 +15,7 @@
 		@* enctype memungkinkan melakukan file upload *@
 		<form method="post" class="row" enctype="multipart/form-data">
 			<input asp-for="Product.ID" hidden />
-			<input asp-for="Product.ImgUrl" hidden />
+			@* <input asp-for="Product.ImgUrl" hidden /> *@
 
 			<div class="row">
 				<div class="col-10">
@@ -76,7 +76,7 @@
 						<div class="form-floating py-2 col-12">
 							@* name diberikann untuk sebagai variable value pass ke controller *@
 							<input type="file" name="file" class="form-control  border-0 shadow" />
-							<label asp-for="Product.ImgUrl" class=ms-2></label>
+							@* <label asp-for="Product.ImgUrl" class=ms-2></label> *@
 						</div>
 
 
@@ -102,8 +102,8 @@
 					</div>
 				</div>
 				<div class="col-2">
-					<img src="@Model.Product.ImgUrl" alt="Product Photo" width="100%"
-						 style="border:5px; border: 1px solid #bbb9b9"/>
+					@* <img src="@Model.Product.ImgUrl" alt="Product Photo" width="100%"
+						 style="border:5px; border: 1px solid #bbb9b9"/> *@
 				</div>
 			</div>
 			

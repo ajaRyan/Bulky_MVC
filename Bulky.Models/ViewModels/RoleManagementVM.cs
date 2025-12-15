@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace BulkyBook.Models.ViewModels
 {
-    public class CompanyVM
+    public class RoleManagementVM
     {
         public ApplicationIdentityUser ApplicationUser { get; set; }
         public IEnumerable<SelectListItem> RoleList { get; set; }

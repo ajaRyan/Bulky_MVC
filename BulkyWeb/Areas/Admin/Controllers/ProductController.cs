@@ -82,26 +82,26 @@ namespace BulkyWeb.Areas.Admin.Controllers
                     string photoPath = Path.Combine(rootPath, @"Image\ProductPhoto");
 
                     //Menghapus photo lama
-                    if(!string.IsNullOrEmpty(obj.Product.ImgUrl))
-                    {
-                        //Mendapatkan path dari photo lama kemudian hilangkan strip(\) di awal agar sesuai saat dihapus
-                        string oldPath = Path.Combine(rootPath, obj.Product.ImgUrl.TrimStart('\\'));
-                        //Delete
-                        if (System.IO.File.Exists(oldPath))
-                        {
-                            System.IO.File.Delete(oldPath);
-                        }
+                    //if(!string.IsNullOrEmpty(obj.Product.ImgUrl))
+                    //{
+                    //    //Mendapatkan path dari photo lama kemudian hilangkan strip(\) di awal agar sesuai saat dihapus
+                    //    string oldPath = Path.Combine(rootPath, obj.Product.ImgUrl.TrimStart('\\'));
+                    //    //Delete
+                    //    if (System.IO.File.Exists(oldPath))
+                    //    {
+                    //        System.IO.File.Delete(oldPath);
+                    //    }
                             
 
-                    }
-                    //Menambahkan/update foto baru dan diletakan di path upload
-                    using (var upload = new FileStream(Path.Combine(photoPath, fileName), FileMode.Create))
-                    {
-                        //Copy file nya ke folder di VS sesuai path nya
-                        file.CopyTo(upload);
-                    }
-                    //menambahkan photo ke database table sql dan ditambahkan path folder VS nya di awal(untuk CRUD)
-                    obj.Product.ImgUrl = @"\Image\ProductPhoto\" + fileName;
+                    //}
+                    ////Menambahkan/update foto baru dan diletakan di path upload
+                    //using (var upload = new FileStream(Path.Combine(photoPath, fileName), FileMode.Create))
+                    //{
+                    //    //Copy file nya ke folder di VS sesuai path nya
+                    //    file.CopyTo(upload);
+                    //}
+                    ////menambahkan photo ke database table sql dan ditambahkan path folder VS nya di awal(untuk CRUD)
+                    //obj.Product.ImgUrl = @"\Image\ProductPhoto\" + fileName;
                 }
                 if(obj.Product.ID == 0)
                 {
@@ -181,11 +181,11 @@ namespace BulkyWeb.Areas.Admin.Controllers
             //Mencaripath dan meletakan nya ke Oldpath untuk menghapus photo lama
             //productDelete adalah data phot yang sudah ada
             //path menjadi wwwroot+productdelete
-            var oldpath = Path.Combine(_WebHostEnvironment.WebRootPath, productDelete.ImgUrl.TrimStart('\\'));
-            if(System.IO.File.Exists(oldpath))
-            {
-                System.IO.File.Delete(oldpath);
-            }
+            //var oldpath = Path.Combine(_WebHostEnvironment.WebRootPath, productDelete.ImgUrl.TrimStart('\\'));
+            //if(System.IO.File.Exists(oldpath))
+            //{
+            //    System.IO.File.Delete(oldpath);
+            //}
             _Unit.Product.Remove(productDelete);
             _Unit.Save();
 

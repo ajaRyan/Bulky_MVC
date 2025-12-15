@@ -1,4 +1,4 @@
-﻿@model CompanyVM
+﻿@model RoleManagementVM
 
 
 <div class="card shadow border-0 my-4">
@@ -13,7 +13,7 @@
 		@* enctype memungkinkan melakukan file upload *@
 		<form method="post" class="row" enctype="multipart/form-data">
 
-
+			<input asp-for="ApplicationUser.Id" hidden/>
 			<div class="row">
 				<div class="col-12">
 					<div class="border p-3 mt-4">
@@ -40,7 +40,6 @@
 							<select asp-for="ApplicationUser.Company" asp-items="@Model.CompanyList" class="form-select border-0 shadow">
 								<option disabled selected>---CompanyList---</option>
 							</select>
-							<label asp-for="ApplicationUser.Company" class=ms-2></label>
 							<span asp-validation-for="ApplicationUser.Company" class="text-danger"></span>
 						</div>
 					</div>
@@ -59,3 +58,25 @@
 		</form>
 	</div>
 </div>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+	<script>
+		$(document).ready(function () {
+			// Saat halaman pertama kali dibuka, sembunyikan field Company
+			$('#ApplicationUser_Company').hide();
+			$('#ApplicationUser_Role').change(function(){
+				// Ambil role yang sedang dipilih
+				var selection = $('#ApplicationUser_Role option:selected').text();
+
+				// Jika pilihannya "Company", tampilkan isian Company
+				if (selection === 'Company') {
+					$('#ApplicationUser_Company').show();
+				} else {
+					$('#ApplicationUser_Company').hide();
+				}
+			})
+
+		});
+	</script>
+	}
