@@ -15,10 +15,12 @@ namespace BulkyBook.DataAccess.Repository
         public IOrderDetailRepository OrderDetail { get; private set; }
 
         public IOrderHeaderRepository OrderHeader { get; private set; }
+        public IProductImageRepository ProductImage { get; private set; }
 
         public UnitOfWork(ApplicationDbContext Db)
         {
             _Db = Db;
+            ProductImage = new ProductImageRepository(_Db);
             Category = new CategoryRepository(_Db);
             Product = new ProductRepository(_Db);
             Company = new CompanyRepository(_Db);

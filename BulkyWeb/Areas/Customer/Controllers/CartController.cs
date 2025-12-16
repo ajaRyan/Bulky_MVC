@@ -34,8 +34,11 @@ namespace BulkyWeb.Areas.Customer.Controllers
                 OrderHeader = new()
             };
 
+            IEnumerable<ProductImage> productImage = _unitOfWork.ProductImage.GetAll();
+
             foreach (var cart in ShoppingCartVM.CartList)
             {
+                cart.Product.ProductImages = productImage.Where(u => u.ProductID == cart.ProductId).ToList();
                 //Price Adalah properti Non-Mapped yang ada di model ShopingCart
                 //Untuk menyimpan harga berdasarkan quantity
                 cart.Price = getPriceBasedOnQuantity(cart);

@@ -35,6 +35,7 @@ namespace BulkyBook.DataAccess.Repository
                 DbObj.Price50 = obj.Price50;
                 DbObj.Price100 = obj.Price100;
                 DbObj.CategoryID = obj.CategoryID;
+                DbObj.ProductImages = obj.ProductImages;
                 //if (obj.ImgUrl != null)
                 //{
                 //    DbObj.ImgUrl = obj.ImgUrl;

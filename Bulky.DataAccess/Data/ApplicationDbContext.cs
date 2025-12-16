@@ -14,6 +14,7 @@ namespace BulkyBook.DataAccess.Data
         //Model atau refrensi untuk database menciptakan tabel dalam migrasi
         public DbSet<Category> Categories { get; set; }
         public DbSet<Product> Product { get; set; }
+        public DbSet<ProductImage> ProductImages { get; set; }
         public DbSet<Company> Company { get; set; }
         public DbSet<ShopingCart> ShopingCarts { get; set; }
         public DbSet<ApplicationIdentityUser> ApplicationUser { get; set; }

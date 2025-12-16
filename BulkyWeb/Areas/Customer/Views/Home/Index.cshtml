@@ -3,44 +3,52 @@
 
 
 <div class="row pb-3">
-    @foreach (var Item in Model)
-    {
-        <div class="col-lg-3 col-sm-6">
-            <div class="row p-2">
-                <div class="col-12 p-1">
-                    <div class="card border-0 p-3 shadow border-top border-5 rounded">
-                        @* <img src="@Item.ImgUrl" alt="@Item.Title photo" class="card-img-top rounded"/> *@
-                        <div class="card-body pb-0">
-                            <div class="ps-lg-0">
-                                <p class="card-title h5 text-dark opacity-75 text-uppercase text-center">@Item.Title</p>
-                                <p class="card-title text-warning text-center">By<b>@Item.Author</b></p>
-                            </div>
-                            <div class="ps-lg-0">
+	@foreach (var Item in Model)
+	{
+		<div class="col-lg-3 col-sm-6">
+			<div class="row p-2">
+				<div class="col-12 p-1">
+					<div class="card border-0 p-3 shadow border-top border-5 rounded">
+						@if (Item.ProductImages != null && Item.ProductImages.Count > 0)
+						{
+							<img src="@Item.ProductImages.FirstOrDefault().ImageUrl" alt="@Item.Title photo" class="card-img-top rounded" />
+						}
+						else
+						{
+							<img src="https://placehold.co/500x600/png" alt="Default photo" class="card-img-top rounded" />
+						}
+
+						<div class="card-body pb-0">
+							<div class="ps-lg-0">
+								<p class="card-title h5 text-dark opacity-75 text-uppercase text-center">@Item.Title</p>
+								<p class="card-title text-warning text-center">By<b>@Item.Author</b></p>
+							</div>
+							<div class="ps-lg-0">
 								<p class="text-dark text-opacity-75 text-center mb-0">
 									<span class="text-decoration-line-through">
 										Price @Item.ListPrice.ToString("c", CultureInfo.GetCultureInfo("id-ID"))
-                                    </span>
-                                   
-                                </p>
-                            </div>
-                            <div class="ps-lg-0">
-                                <p class="text-dark text-opacity-75 text-center">
-                                   as Low As:
-                                   <span>
-										@Item.Price100.ToString("c", CultureInfo.GetCultureInfo("id-ID"))
-                                   </span>
-                                </p>
-                            </div>
+									</span>
 
-                        </div>
-                        <div>
-                            <a asp-action="Detail" asp-route-id="@Item.ID" class="btn btn-primary bg-gradient border-0 form-control">
-                                Details
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    }
+								</p>
+							</div>
+							<div class="ps-lg-0">
+								<p class="text-dark text-opacity-75 text-center">
+									as Low As:
+									<span>
+										@Item.Price100.ToString("c", CultureInfo.GetCultureInfo("id-ID"))
+									</span>
+								</p>
+							</div>
+
+						</div>
+						<div>
+							<a asp-action="Detail" asp-route-id="@Item.ID" class="btn btn-primary bg-gradient border-0 form-control">
+								Details
+							</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	}
 </div>

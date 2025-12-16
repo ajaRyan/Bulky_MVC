@@ -13,5 +13,10 @@ namespace BulkyBook.DataAccess.Repository
             _Db = Db;
         }
 
+        public void Update(ApplicationIdentityUser obj)
+        {
+            _Db.ApplicationUser.Update(obj);
+        }
+
     }
 }

@@ -43,7 +43,8 @@ namespace BulkyBook.Models
         [ForeignKey("CategoryID")]
         [ValidateNever]
         public Category Category { get; set; }
-     
+        public List<ProductImage> ProductImages { get; set; }
+
 
     }
 }

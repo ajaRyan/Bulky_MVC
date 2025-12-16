@@ -29,7 +29,7 @@ namespace BulkyWeb.Areas.Customer.Controllers
                 HttpContext.Session.SetInt32(SD.SessionCart, count);
             }
 
-            IEnumerable<Product> productList = _unitOfWork.Product.GetAll(IncludeProperti: "Category");
+            IEnumerable<Product> productList = _unitOfWork.Product.GetAll(IncludeProperti: "Category,ProductImages");
             var culture = System.Globalization.CultureInfo.GetCultureInfo("id-ID");
             return View(productList);
         }
@@ -37,7 +37,7 @@ namespace BulkyWeb.Areas.Customer.Controllers
         {
             ShopingCart Shoping = new()
             {
-                Product = _unitOfWork.Product.Get(u => u.ID == id, IncludeProperti: "Category"),
+                Product = _unitOfWork.Product.Get(u => u.ID == id, IncludeProperti: "Category,ProductImages"),
                 Count = 1,
                 ProductId = id
             };

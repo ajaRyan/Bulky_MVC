@@ -268,10 +268,6 @@ namespace BulkyBook.DataAccess.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("ImgUrl")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<double>("ListPrice")
                         .HasColumnType("float");
 
@@ -302,7 +298,6 @@ namespace BulkyBook.DataAccess.Migrations
                             CategoryID = 1,
                             Description = "Horror",
                             ISBN = "qwertyu",
-                            ImgUrl = "",
                             ListPrice = 100.0,
                             Price100 = 10.0,
                             Price50 = 15.0,
@@ -316,7 +311,6 @@ namespace BulkyBook.DataAccess.Migrations
                             CategoryID = 2,
                             Description = "Horror",
                             ISBN = "qwertyuiop",
-                            ImgUrl = "",
                             ListPrice = 100.0,
                             Price100 = 10.0,
                             Price50 = 15.0,
@@ -330,13 +324,34 @@ namespace BulkyBook.DataAccess.Migrations
                             CategoryID = 3,
                             Description = "Horror",
                             ISBN = "qwert",
-                            ImgUrl = "",
                             ListPrice = 100.0,
                             Price100 = 10.0,
                             Price50 = 15.0,
                             Title = "Pirrate of Carrabian",
                             price = 20.0
                         });
+                });
+
+            modelBuilder.Entity("BulkyBook.Models.ProductImage", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ProductID")
+                        .HasColumnType("int");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("ProductID");
+
+                    b.ToTable("ProductImages");
                 });
 
             modelBuilder.Entity("BulkyBook.Models.ShopingCart", b =>
@@ -642,6 +657,17 @@ namespace BulkyBook.DataAccess.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("BulkyBook.Models.ProductImage", b =>
+                {
+                    b.HasOne("BulkyBook.Models.Product", "Product")
+                        .WithMany("ProductImages")
+                        .HasForeignKey("ProductID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("BulkyBook.Models.ShopingCart", b =>
                 {
                     b.HasOne("BulkyBook.Models.ApplicationIdentityUser", "ApplicationUser")
@@ -719,6 +745,11 @@ namespace BulkyBook.DataAccess.Migrations
                         .HasForeignKey("CompanyID");
 
                     b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("BulkyBook.Models.Product", b =>
+                {
+                    b.Navigation("ProductImages");
                 });
 #pragma warning restore 612, 618
         }

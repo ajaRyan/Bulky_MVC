@@ -40,7 +40,7 @@ namespace BulkyWeb.Areas.Admin.Controllers
         public IActionResult Upsert(int? id)
         {
             //Membuat object baru dari ProductVM
-            ProductVM Product = new()
+            ProductVM productVM = new()
             {
                 Product = new Product(),
 
@@ -56,65 +56,78 @@ namespace BulkyWeb.Areas.Admin.Controllers
             if (id == null || id == 0)
             {
                 
-                return View(Product);
+                return View(productVM);
             }
 
             //Jika id ada maka cari data di database untuk di update dan kembalikan view dengan data yang sudah ada
             else
             {
-                Product.Product = _Unit.Product.Get(u => u.ID == id);
-                return View(Product);
+                productVM.Product = _Unit.Product.Get(u => u.ID == id,IncludeProperti: "ProductImages");
+                return View(productVM);
             }
         }
         [HttpPost]
-        public IActionResult Upsert(ProductVM obj, IFormFile file)
+        public IActionResult Upsert(ProductVM productVM, List<IFormFile> files)
         {
-            if(ModelState.IsValid)
+            if (ModelState.IsValid)
             {
-                //Membuat Variable rootpath yang value nya berisikan wwwroot di solution explorer
-                string rootPath = _WebHostEnvironment.WebRootPath;
-                if (file != null)
+                if (productVM.Product.ID == 0)
                 {
-                    //Membuat filename baru dengan code random(NewGuid) 
-                    //dapatkan type file dengan cari di filename
-                    string fileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
-                    //path untuk dimana/kemana menyimpan photo nya
-                    string photoPath = Path.Combine(rootPath, @"Image\ProductPhoto");
-
-                    //Menghapus photo lama
-                    //if(!string.IsNullOrEmpty(obj.Product.ImgUrl))
-                    //{
-                    //    //Mendapatkan path dari photo lama kemudian hilangkan strip(\) di awal agar sesuai saat dihapus
-                    //    string oldPath = Path.Combine(rootPath, obj.Product.ImgUrl.TrimStart('\\'));
-                    //    //Delete
-                    //    if (System.IO.File.Exists(oldPath))
-                    //    {
-                    //        System.IO.File.Delete(oldPath);
-                    //    }
-                            
-
-                    //}
-                    ////Menambahkan/update foto baru dan diletakan di path upload
-                    //using (var upload = new FileStream(Path.Combine(photoPath, fileName), FileMode.Create))
-                    //{
-                    //    //Copy file nya ke folder di VS sesuai path nya
-                    //    file.CopyTo(upload);
-                    //}
-                    ////menambahkan photo ke database table sql dan ditambahkan path folder VS nya di awal(untuk CRUD)
-                    //obj.Product.ImgUrl = @"\Image\ProductPhoto\" + fileName;
-                }
-                if(obj.Product.ID == 0)
-                {
-                    _Unit.Product.Add(obj.Product);
+                    _Unit.Product.Add(productVM.Product);
                 }
                 else
                 {
-                    _Unit.Product.Update(obj.Product);
+                    _Unit.Product.Update(productVM.Product);
                 }
 
-                    _Unit.Save();
-                TempData["Success"] = "Adding Successfully";
+                _Unit.Save();
 
+                string wwwrootPath = _WebHostEnvironment.WebRootPath;
+
+                if (files != null && files.Count > 0)
+                {
+                    foreach (IFormFile file in files)
+                    {
+                        string fileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
+                        // Build folder without leading separator so Path.Combine keeps wwwrootPath
+                        string productFolder = Path.Combine("Image", $"ProductPhoto-{productVM.Product.ID}");
+                        string finalPath = Path.Combine(wwwrootPath, productFolder);
+
+                        if (!Directory.Exists(finalPath))
+                        {
+                            Directory.CreateDirectory(finalPath);
+                        }
+
+                        string filePath = Path.Combine(finalPath, fileName);
+                        using (var stream = new FileStream(filePath, FileMode.Create))
+                        {
+                            file.CopyTo(stream);
+                        }
+
+                        // Use forward slashes for URLs and include leading slash for URL paths
+                        string imageUrl = "/" + Path.Combine(productFolder, fileName).Replace("\\", "/");
+
+                        var productImage = new ProductImage
+                        {
+                            ImageUrl = imageUrl,
+                            ProductID = productVM.Product.ID
+                        };
+
+                        if (productVM.Product.ProductImages == null)
+                        {
+                            productVM.Product.ProductImages = new List<ProductImage>();
+                        }
+
+                        productVM.Product.ProductImages.Add(productImage);
+
+                      
+                    }
+
+                    _Unit.Product.Update(productVM.Product);
+                    _Unit.Save();
+                }
+
+                TempData["Success"] = "Adding Successfully";
                 return RedirectToAction("Index");
             }
             else
@@ -155,9 +168,34 @@ namespace BulkyWeb.Areas.Admin.Controllers
 
         //}
 
+        public IActionResult DeleteImage(int ImageID)
+        {
+            var ProductImageFromDb = _Unit.ProductImage.Get(u => u.ID == ImageID);
+            if (ProductImageFromDb == null)
+            {
+                return Json(new { success = false, message = "No Image Found" });
+            }
+            else
+            {
+                if(!string.IsNullOrEmpty(ProductImageFromDb.ImageUrl))
+                {
+                    var oldpath = Path.Combine(_WebHostEnvironment.WebRootPath, ProductImageFromDb.ImageUrl.TrimStart('/'));
+                    if (System.IO.File.Exists(oldpath))
+                    {
+                        System.IO.File.Delete(oldpath);
+                    }
+                }
+                _Unit.ProductImage.Remove(ProductImageFromDb);
+                _Unit.Save();
+                TempData["Success"] = "Image Deleted Successfully";
+            }
+            return RedirectToAction(nameof(Upsert), new { id = ProductImageFromDb.ProductID });
+
+        }
+
         //Region atau Area Api Calls dilakukan
         #region API CALLS
-        
+
         //Mendapatkan Data dari product kemudian convert ke format Json
         [HttpGet]
         public IActionResult GetAll()
@@ -178,14 +216,21 @@ namespace BulkyWeb.Areas.Admin.Controllers
                 return Json(new { success = false, message = "No ID Found" });
             }
 
-            //Mencaripath dan meletakan nya ke Oldpath untuk menghapus photo lama
-            //productDelete adalah data phot yang sudah ada
-            //path menjadi wwwroot+productdelete
-            //var oldpath = Path.Combine(_WebHostEnvironment.WebRootPath, productDelete.ImgUrl.TrimStart('\\'));
-            //if(System.IO.File.Exists(oldpath))
-            //{
-            //    System.IO.File.Delete(oldpath);
-            //}
+           
+            // Build folder without leading separator so Path.Combine keeps wwwrootPath
+            string productFolder = Path.Combine("Image", $"ProductPhoto-{id}");
+            string finalPath = Path.Combine(_WebHostEnvironment.WebRootPath, productFolder);
+
+            if (Directory.Exists(finalPath))
+            {
+                string[] filepath = Directory.GetFiles(finalPath);
+                foreach (var file in filepath)
+                {
+                    System.IO.File.Delete(file);
+                }
+
+                Directory.Delete(finalPath);
+            }
             _Unit.Product.Remove(productDelete);
             _Unit.Save();
 

@@ -7,7 +7,7 @@
 		<div class="row">
 			<div class="col-12 text-center">
 
-				<h2 class="text-white py-2">@(Model.Product.ID != 0? "Update" : "Creat") Product</h2>
+				<h2 class="text-white py-2">@(Model.Product.ID != 0 ? "Update" : "Creat") Product</h2>
 			</div>
 		</div>
 	</div>
@@ -15,7 +15,7 @@
 		@* enctype memungkinkan melakukan file upload *@
 		<form method="post" class="row" enctype="multipart/form-data">
 			<input asp-for="Product.ID" hidden />
-			@* <input asp-for="Product.ImgUrl" hidden /> *@
+			<input asp-for="Product.ProductImages" hidden />
 
 			<div class="row">
 				<div class="col-10">
@@ -75,8 +75,8 @@
 						</div>
 						<div class="form-floating py-2 col-12">
 							@* name diberikann untuk sebagai variable value pass ke controller *@
-							<input type="file" name="file" class="form-control  border-0 shadow" />
-							@* <label asp-for="Product.ImgUrl" class=ms-2></label> *@
+							<input type="file" name="files" class="form-control  border-0 shadow" />
+							<label asp-for="Product.ProductImages" class=ms-2></label>
 						</div>
 
 
@@ -102,14 +102,27 @@
 					</div>
 				</div>
 				<div class="col-2">
-					@* <img src="@Model.Product.ImgUrl" alt="Product Photo" width="100%"
-						 style="border:5px; border: 1px solid #bbb9b9"/> *@
+					@if (Model.Product.ProductImages != null)
+					{
+						foreach (var image in Model.Product.ProductImages)
+						{
+							<div class="border p-1 m-2 text-center">
+								<img src="@image.ImageUrl" alt="Product Photo" class="img-fluid"
+									 style="border-radius:5px; border: 1px solid #000000" />
+									 <a asp-action="DeleteImage" class="btn btn-danger" asp-route-ImageID="@image.ID">
+										 <i class="bi bi-trash-fill"></i>Delete
+									 </a>
+							</div>
+						}
+					}
+
+
 				</div>
 			</div>
-			
+
 		</form>
 	</div>
-</div> 
+</div>
 
 @section Scripts {
 	@*Import Script dari default File Partial(Shared) isi script nya adalah validasi*@
