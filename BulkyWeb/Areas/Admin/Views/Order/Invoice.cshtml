@@ -1,0 +1,79 @@
+@using System.Globalization
+@model OrderVM
+@{
+    ViewData["Title"] = $"Order Invoice #{Model.OrderHeader.ID}";
+    var culture = CultureInfo.GetCultureInfo("id-ID");
+}
+
+<div class="container my-4">
+    <div class="card shadow-sm border">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <div>
+                <h4 class="mb-0">Order Invoice #@Model.OrderHeader.ID</h4>
+                <small class="text-light opacity-75">Placed on @Model.OrderHeader.OrderTime.ToString("dd MMM yyyy HH:mm")</small>
+            </div>
+            <div class="d-print-none d-flex gap-2">
+                <button type="button" onclick="window.print()" class="btn btn-sm btn-light">
+                    <i class="bi bi-printer"></i> Print Invoice
+                </button>
+                <a asp-action="Details" asp-route-id="@Model.OrderHeader.ID" class="btn btn-sm btn-outline-light">
+                    Back to Details
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h6 class="text-uppercase text-muted">Customer &amp; Shipping</h6>
+                    <p class="mb-1"><strong>@Model.OrderHeader.Name</strong></p>
+                    <p class="mb-1">@Model.OrderHeader.Alamat</p>
+                    <p class="mb-1">@Model.OrderHeader.Kota, @Model.OrderHeader.Provinsi @Model.OrderHeader.KodePos</p>
+                    <p class="mb-0">Phone: @Model.OrderHeader.PhoneNumber</p>
+                </div>
+                <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                    <h6 class="text-uppercase text-muted">Status</h6>
+                    <p class="mb-1">Order Status: <span class="badge bg-primary">@Model.OrderHeader.OrderStatus</span></p>
+                    <p class="mb-1">Payment Status: <span class="badge bg-secondary">@Model.OrderHeader.PaymentStatus</span></p>
+                    @if (!string.IsNullOrWhiteSpace(Model.OrderHeader.Carrier))
+                    {
+                        <p class="mb-1">Carrier: @Model.OrderHeader.Carrier</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.OrderHeader.TrackingNumber))
+                    {
+                        <p class="mb-0">Tracking #: @Model.OrderHeader.TrackingNumber</p>
+                    }
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Book</th>
+                            <th class="text-end">Unit Price</th>
+                            <th class="text-center">Qty</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderDetail)
+                        {
+                            <tr>
+                                <td>@item.Product.Title</td>
+                                <td class="text-end">@item.Price.ToString("C", culture)</td>
+                                <td class="text-center">@item.Count</td>
+                                <td class="text-end">@((item.Price * item.Count).ToString("C", culture))</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-primary fw-bold">
+                            <td colspan="3" class="text-end">Total</td>
+                            <td class="text-end">@Model.OrderHeader.OrderTotal.ToString("C", culture)</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

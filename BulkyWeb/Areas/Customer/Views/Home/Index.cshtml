@@ -1,46 +1,84 @@
 ﻿@using System.Globalization
-@model IEnumerable<Product>
+@model HomeCatalogVM
 
+<div class="row pt-2 pb-3">
+    <div class="col-12">
+        <form method="get" asp-action="Index" class="row g-2 align-items-end bg-light p-3 rounded border shadow-sm">
+            <div class="col-md-6">
+                <label for="searchInput" class="form-label small text-muted mb-1">Search Books</label>
+                <input id="searchInput" type="text" name="search" value="@Model.SearchQuery"
+                       class="form-control" placeholder="Search by title, author, or ISBN..." />
+            </div>
+            <div class="col-md-4">
+                <label for="categoryFilter" class="form-label small text-muted mb-1">Category</label>
+                <select id="categoryFilter" name="categoryId" asp-items="@Model.Categories" class="form-select">
+                    <option value="">All Categories</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+                @if (!string.IsNullOrWhiteSpace(Model.SearchQuery) || Model.SelectedCategoryId.HasValue)
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+                }
+            </div>
+        </form>
+    </div>
+</div>
 
-<div class="row pb-3">
-    @foreach (var Item in Model)
-    {
-        <div class="col-lg-3 col-sm-6">
-            <div class="row p-2">
-                <div class="col-12 p-1">
-                    <div class="card border-0 p-3 shadow border-top border-5 rounded">
-                        <img src="@Item.ImgUrl" alt="@Item.Title photo" class="card-img-top rounded"/>
-                        <div class="card-body pb-0">
-                            <div class="ps-lg-0">
-                                <p class="card-title h5 text-dark opacity-75 text-uppercase text-center">@Item.Title</p>
-                                <p class="card-title text-warning text-center">By<b>@Item.Author</b></p>
+@if (!Model.Products.Any())
+{
+    <div class="alert alert-info text-center my-4">
+        No books matched your filter criteria.
+    </div>
+}
+else
+{
+    <div class="row pb-3">
+        @foreach (var item in Model.Products)
+        {
+            <div class="col-lg-3 col-sm-6">
+                <div class="row p-2">
+                    <div class="col-12 p-1">
+                        <div class="card border-0 p-3 shadow border-top border-5 rounded">
+                            <img src="@(string.IsNullOrWhiteSpace(item.ImgUrl) ? "/Image/Assets/lawn_leaf.jpg" : item.ImgUrl)"
+                                 alt="@item.Title photo" class="card-img-top rounded" style="height: 220px; object-fit: cover;" />
+                            <div class="card-body pb-0">
+                                <div class="ps-lg-0">
+                                    <p class="card-title h5 text-dark opacity-75 text-uppercase text-center">@item.Title</p>
+                                    <p class="card-title text-warning text-center">By <b>@item.Author</b></p>
+                                    @if (item.Category != null)
+                                    {
+                                        <p class="text-center mb-2">
+                                            <span class="badge bg-secondary">@item.Category.Name</span>
+                                        </p>
+                                    }
+                                </div>
+                                <div class="ps-lg-0">
+                                    <p class="text-dark text-opacity-75 text-center mb-0">
+                                        <span class="text-decoration-line-through">
+                                            Price @item.ListPrice.ToString("c", CultureInfo.GetCultureInfo("id-ID"))
+                                        </span>
+                                    </p>
+                                </div>
+                                <div class="ps-lg-0">
+                                    <p class="text-dark text-opacity-75 text-center">
+                                        As Low As:
+                                        <span>
+                                            @item.Price100.ToString("c", CultureInfo.GetCultureInfo("id-ID"))
+                                        </span>
+                                    </p>
+                                </div>
                             </div>
-                            <div class="ps-lg-0">
-								<p class="text-dark text-opacity-75 text-center mb-0">
-									<span class="text-decoration-line-through">
-										Price @Item.ListPrice.ToString("c", CultureInfo.GetCultureInfo("id-ID"))
-                                    </span>
-                                   
-                                </p>
+                            <div>
+                                <a asp-action="Detail" asp-route-id="@item.ID" class="btn btn-primary bg-gradient border-0 form-control">
+                                    Details
+                                </a>
                             </div>
-                            <div class="ps-lg-0">
-                                <p class="text-dark text-opacity-75 text-center">
-                                   as Low As:
-                                   <span>
-										@Item.Price100.ToString("c", CultureInfo.GetCultureInfo("id-ID"))
-                                   </span>
-                                </p>
-                            </div>
-
-                        </div>
-                        <div>
-                            <a asp-action="Detail" asp-route-id="@Item.ID" class="btn btn-primary bg-gradient border-0 form-control">
-                                Details
-                            </a>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-    }
-</div>
+        }
+    </div>
+}

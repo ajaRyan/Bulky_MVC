@@ -1,8 +1,10 @@
 using BulkyBook.DataAccess.Repository.IRepository;
 using BulkyBook.Models;
+using BulkyBook.Models.ViewModels;
 using BulkyBook.Utility;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Diagnostics;
 using System.Security.Claims;
 
@@ -19,7 +21,7 @@ namespace BulkyWeb.Areas.Customer.Controllers
             _logger = logger;
             _unitOfWork = unitOfWork;
         }
-        public IActionResult Index()
+        public IActionResult Index(string? search, int? categoryId)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (!string.IsNullOrEmpty(userId))
@@ -29,7 +31,36 @@ namespace BulkyWeb.Areas.Customer.Controllers
             }
 
             IEnumerable<Product> productList = _unitOfWork.Product.GetAll(IncludeProperti: "Category");
-            return View(productList);
+            if (categoryId.HasValue && categoryId.Value > 0)
+            {
+                productList = productList.Where(p => p.CategoryID == categoryId.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim();
+                productList = productList.Where(p =>
+                    p.Title.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    p.Author.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    p.ISBN.Contains(term, StringComparison.OrdinalIgnoreCase));
+            }
+
+            var viewModel = new HomeCatalogVM
+            {
+                Products = productList.ToList(),
+                Categories = _unitOfWork.Category.GetAll()
+                    .OrderBy(c => c.DisplayOrder)
+                    .Select(c => new SelectListItem
+                    {
+                        Text = c.Name,
+                        Value = c.ID.ToString(),
+                        Selected = categoryId == c.ID
+                    }),
+                SearchQuery = search,
+                SelectedCategoryId = categoryId
+            };
+
+            return View(viewModel);
         }
         public IActionResult Detail(int id)
         {

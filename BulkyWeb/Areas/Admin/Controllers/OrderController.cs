@@ -4,6 +4,7 @@ using BulkyBook.Models.ViewModels;
 using BulkyBook.Utility;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace BulkyWeb.Areas.Admin.Controllers
 {
@@ -41,6 +42,29 @@ namespace BulkyWeb.Areas.Admin.Controllers
                 OrderDetail = _unitOfWork.OrderDetail.GetAll(u => u.OrderHeaderID == id, IncludeProperti: "Product")
             };
             return View(OrderVM);
+        }
+
+        public IActionResult Invoice(int id)
+        {
+            var orderHeader = _unitOfWork.OrderHeader.Get(u => u.ID == id, IncludeProperti: "ApplicationUser");
+            if (orderHeader == null)
+            {
+                return NotFound();
+            }
+
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var isStaff = User.IsInRole(SD.Role_Admin) || User.IsInRole(SD.Role_Employee);
+            if (!isStaff && orderHeader.ApplicationUserID != currentUserId)
+            {
+                return Forbid();
+            }
+
+            var viewModel = new OrderVM
+            {
+                OrderHeader = orderHeader,
+                OrderDetail = _unitOfWork.OrderDetail.GetAll(u => u.OrderHeaderID == id, IncludeProperti: "Product")
+            };
+            return View(viewModel);
         }
 
         [HttpPost]
