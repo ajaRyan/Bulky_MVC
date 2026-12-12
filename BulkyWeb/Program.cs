@@ -97,7 +97,8 @@ void seedDatabase()
     using (var scope = app.Services.CreateScope())
     {
         var db = scope.ServiceProvider.GetRequiredService<IDbInitializer>();
-        //melakukan migrasi secara otomatis
         db.Initialize();
     }
-}   
+}
+
+public partial class Program { }
