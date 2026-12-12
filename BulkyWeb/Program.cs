@@ -41,11 +41,16 @@ builder.Services.AddSession(options =>
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
 });
-builder.Services.AddAuthentication().AddFacebook(options =>
+var facebookAppId = builder.Configuration["Authentication:Facebook:AppId"];
+var facebookAppSecret = builder.Configuration["Authentication:Facebook:AppSecret"];
+if (!string.IsNullOrWhiteSpace(facebookAppId) && !string.IsNullOrWhiteSpace(facebookAppSecret))
 {
-    options.AppId = "REDACTED_FACEBOOK_APP_ID";
-    options.AppSecret = "REDACTED_FACEBOOK_APP_SECRET";
-});
+    builder.Services.AddAuthentication().AddFacebook(options =>
+    {
+        options.AppId = facebookAppId;
+        options.AppSecret = facebookAppSecret;
+    });
+}
 //Menambahkan Service DbInitializer
 builder.Services.AddScoped<IDbInitializer, DbInitializer>();
 //Menambkan Service Interfacae , dan implementasi nya di yakni  Class
