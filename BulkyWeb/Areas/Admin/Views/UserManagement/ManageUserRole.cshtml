@@ -1,6 +1,5 @@
 ﻿@model CompanyVM
 
-
 <div class="card shadow border-0 my-4">
 	<div class="card-header bg-secondary bg-gradient ml-0 py-3">
 		<div class="row">
@@ -10,52 +9,57 @@
 		</div>
 	</div>
 	<div class="card-body">
-		@* enctype memungkinkan melakukan file upload *@
-		<form method="post" class="row" enctype="multipart/form-data">
-
-
-			<div class="row">
-				<div class="col-12">
-					<div class="border p-3 mt-4">
-						<div class="row pb-2">
-
-							<br />
-						</div>
-						@*Validasi All*@
-						<div asp-validation-summary="All" class="text-danger"></div>
-						<div class="form-floating py-2 col-12">
-							<input asp-for="ApplicationUser.FullName" class="form-control border-0 shadow" />
-							<label asp-for="ApplicationUser.FullName" class=ms-2></label>
-							<span asp-validation-for="ApplicationUser.FullName" class="text-danger"></span>
-						</div>
-
-						<div class="form-floating py-2 col-12">
-							<select asp-for="ApplicationUser.Role" asp-items="@Model.RoleList" class="form-select border-0 shadow">
-								<option disabled selected>---RoleList---</option>
-							</select>
-							<label asp-for="ApplicationUser.Role" class=ms-2></label>
-							<span asp-validation-for="ApplicationUser.Role" class="text-danger"></span>
-						</div>
-						<div class="form-floating py-2 col-12">
-							<select asp-for="ApplicationUser.Company" asp-items="@Model.CompanyList" class="form-select border-0 shadow">
-								<option disabled selected>---CompanyList---</option>
-							</select>
-							<label asp-for="ApplicationUser.Company" class=ms-2></label>
-							<span asp-validation-for="ApplicationUser.Company" class="text-danger"></span>
-						</div>
+		<form method="post" class="row">
+			<input type="hidden" asp-for="ApplicationUser.Id" />
+			<div class="col-12">
+				<div class="border p-3 mt-4">
+					<div asp-validation-summary="All" class="text-danger"></div>
+					<div class="form-floating py-2 col-12">
+						<input asp-for="ApplicationUser.FullName" readonly class="form-control border-0 shadow" />
+						<label asp-for="ApplicationUser.FullName" class="ms-2"></label>
 					</div>
 
-					<div class="row pt-2">
-						<div class="col-6 col-md-3">
-							<button type="submit" class="btn btn-primary form-control">Submit</button>
-						</div>
-						<div class="col-6 col-md-3">
-							<a asp-controller="UserManagement" asp-action="Index" class="btn btn-outline-primary form-control">Back To List</a>
-						</div>
+					<div class="form-floating py-2 col-12">
+						<select asp-for="ApplicationUser.Role" id="roleSelect" asp-items="@Model.RoleList" class="form-select border-0 shadow">
+							<option disabled selected>--- Select Role ---</option>
+						</select>
+						<label asp-for="ApplicationUser.Role" class="ms-2"></label>
+						<span asp-validation-for="ApplicationUser.Role" class="text-danger"></span>
 					</div>
 
+					<div class="form-floating py-2 col-12" id="companyWrapper">
+						<select asp-for="ApplicationUser.CompanyID" asp-items="@Model.CompanyList" class="form-select border-0 shadow">
+							<option value="">--- Select Company ---</option>
+						</select>
+						<label asp-for="ApplicationUser.CompanyID" class="ms-2">Company</label>
+						<span asp-validation-for="ApplicationUser.CompanyID" class="text-danger"></span>
+					</div>
 				</div>
 
+				<div class="row pt-3">
+					<div class="col-6 col-md-3">
+						<button type="submit" class="btn btn-primary form-control">Update Role</button>
+					</div>
+					<div class="col-6 col-md-3">
+						<a asp-controller="UserManagement" asp-action="Index" class="btn btn-outline-primary form-control">Back To List</a>
+					</div>
+				</div>
+			</div>
 		</form>
 	</div>
 </div>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+	<script>
+		(function () {
+			const roleSelect = document.getElementById('roleSelect');
+			const companyWrapper = document.getElementById('companyWrapper');
+			function toggleCompany() {
+				companyWrapper.style.display = roleSelect.value === 'Company' ? '' : 'none';
+			}
+			roleSelect.addEventListener('change', toggleCompany);
+			toggleCompany();
+		})();
+	</script>
+}

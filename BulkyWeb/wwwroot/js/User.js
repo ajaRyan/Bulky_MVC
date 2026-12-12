@@ -54,7 +54,7 @@ function loadDataTable() {
 function lockUnlockUser(id) {
     $.ajax({
         type: 'POST',
-        url: '/Admin/UserManagement/LoclUnlock',
+        url: '/Admin/UserManagement/LockUnlock',
         data: JSON.stringify(id),
         contentType: 'application/json',
         success: function (data) {
