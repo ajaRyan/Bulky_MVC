@@ -59,9 +59,9 @@ namespace BulkyWeb.Areas.Admin.Controllers
             return View(companyVM);
         }
         [HttpPost]
-        public IActionResult ManageUserRole(CompanyVM)
+        public IActionResult ManageUserRole(CompanyVM companyVM)
         {
-
+            return RedirectToAction(nameof(Index));
         }
 
 
