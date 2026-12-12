@@ -25,11 +25,15 @@ namespace BulkyWeb.Areas.Customer.Controllers
         }
         public IActionResult Index()
         {
-            var claimsIdentity = (ClaimsIdentity)User.Identity;
-            var UserID = claimsIdentity.FindFirst(ClaimTypes.NameIdentifier).Value;
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
             ShoppingCartVM = new()
             {
-                CartList = _unitOfWork.ShoppingCart.GetAll(u => u.ApplicationUserID == UserID, IncludeProperti: "Product"),
+                CartList = _unitOfWork.ShoppingCart.GetAll(u => u.ApplicationUserID == userId, IncludeProperti: "Product"),
                 //OrderHeader diinisialisasi agar tidak null reference exception
                 OrderHeader = new()
             };
@@ -74,34 +78,42 @@ namespace BulkyWeb.Areas.Customer.Controllers
         /// <returns></returns>
         public IActionResult Summary()
         {
-            var claimsIdentity = (ClaimsIdentity)User.Identity;
-            var UserID = claimsIdentity.FindFirst(ClaimTypes.NameIdentifier).Value;
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
 
-            //Inisialisasi ShoppingCartVM
-            //Mengambil data cart user beserta data productnya
+            var cartItems = _unitOfWork.ShoppingCart.GetAll(u => u.ApplicationUserID == userId, IncludeProperti: "Product").ToList();
+            if (cartItems.Count == 0)
+            {
+                TempData["error"] = "Your shopping cart is empty.";
+                return RedirectToAction(nameof(Index));
+            }
+
             ShoppingCartVM = new()
             {
-                CartList = _unitOfWork.ShoppingCart.GetAll(u => u.ApplicationUserID == UserID, IncludeProperti: "Product"),
-                //OrderHeader diinisialisasi agar tidak null reference exception
-                //Fungsi ini hanya untuk menampilkan total order di view Dan Di isi nanti di halaman summary
+                CartList = cartItems,
                 OrderHeader = new()
             };
             foreach (var cart in ShoppingCartVM.CartList)
             {
-                //Price Adalah properti Non-Mapped yang ada di model ShopingCart
                 cart.Price = getPriceBasedOnQuantity(cart);
                 ShoppingCartVM.OrderHeader.OrderTotal += (cart.Price * cart.Count);
             }
-            ShoppingCartVM.OrderHeader.ApplicationUser = _unitOfWork.ApplicationUser.Get(u => u.Id == UserID);
+            var applicationUser = _unitOfWork.ApplicationUser.Get(u => u.Id == userId);
+            if (applicationUser == null)
+            {
+                return NotFound();
+            }
 
-            /// Mengisi data OrderHeader dengan data dari ApplicationUser
-            ShoppingCartVM.OrderHeader.Name = ShoppingCartVM.OrderHeader.ApplicationUser.FullName;
-            ShoppingCartVM.OrderHeader.PhoneNumber = ShoppingCartVM.OrderHeader.ApplicationUser.PhoneNumber;
-            ShoppingCartVM.OrderHeader.Alamat = ShoppingCartVM.OrderHeader.ApplicationUser.Alamat;
-            ShoppingCartVM.OrderHeader.Kota = ShoppingCartVM.OrderHeader.ApplicationUser.Kota;
-            ShoppingCartVM.OrderHeader.Provinsi = ShoppingCartVM.OrderHeader.ApplicationUser.Provinsi;
-            ShoppingCartVM.OrderHeader.KodePos = ShoppingCartVM.OrderHeader.ApplicationUser.Kodepos;
-
+            ShoppingCartVM.OrderHeader.ApplicationUser = applicationUser;
+            ShoppingCartVM.OrderHeader.Name = applicationUser.FullName;
+            ShoppingCartVM.OrderHeader.PhoneNumber = applicationUser.PhoneNumber ?? string.Empty;
+            ShoppingCartVM.OrderHeader.Alamat = applicationUser.Alamat ?? string.Empty;
+            ShoppingCartVM.OrderHeader.Kota = applicationUser.Kota ?? string.Empty;
+            ShoppingCartVM.OrderHeader.Provinsi = applicationUser.Provinsi ?? string.Empty;
+            ShoppingCartVM.OrderHeader.KodePos = applicationUser.Kodepos ?? string.Empty;
 
             return View(ShoppingCartVM);
         }
@@ -109,49 +121,52 @@ namespace BulkyWeb.Areas.Customer.Controllers
         [ActionName("Summary")]
         public IActionResult SummaryPost()
         {
-            //Mengambil UserID dari Claims
-            //Claims adalah sekumpulan informasi tentang user yang sudah login
-            var claimsIdentity = (ClaimsIdentity)User.Identity;
-            var UserID = claimsIdentity.FindFirst(ClaimTypes.NameIdentifier).Value;
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
 
-            //Mengambil data cart user beserta data productnya
-            //Untuk dimasukkan ke dalam OrderDetail nanti
-            ShoppingCartVM.CartList = _unitOfWork.ShoppingCart.GetAll(u => u.ApplicationUserID == UserID, IncludeProperti: "Product");
+            var cartList = _unitOfWork.ShoppingCart.GetAll(u => u.ApplicationUserID == userId, IncludeProperti: "Product").ToList();
+            if (cartList.Count == 0)
+            {
+                TempData["error"] = "Your shopping cart is empty.";
+                return RedirectToAction(nameof(Index));
+            }
 
-            //Mengisi data OrderHeader dengan data yang diinput di halaman summary
-            ShoppingCartVM.OrderHeader.OrderTime = System.DateTime.Now;
-            ShoppingCartVM.OrderHeader.ApplicationUserID = UserID;
+            ShoppingCartVM.CartList = cartList;
+            ShoppingCartVM.OrderHeader.OrderTime = DateTime.Now;
+            ShoppingCartVM.OrderHeader.ApplicationUserID = userId;
 
-            //ShoppingCartVM.OrderHeader.ApplicationUser = _unitOfWork.ApplicationUser.Get(u => u.Id == UserID);
-            ApplicationIdentityUser applicationUser = _unitOfWork.ApplicationUser.Get(u => u.Id == UserID);
+            var applicationUser = _unitOfWork.ApplicationUser.Get(u => u.Id == userId);
+            if (applicationUser == null)
+            {
+                return NotFound();
+            }
 
-
-            //Menghitung total order
+            ShoppingCartVM.OrderHeader.OrderTotal = 0;
             foreach (var cart in ShoppingCartVM.CartList)
             {
                 cart.Price = getPriceBasedOnQuantity(cart);
                 ShoppingCartVM.OrderHeader.OrderTotal += (cart.Price * cart.Count);
             }
-            //Menyimpan data ke tabel OrderHeader
+
             if (applicationUser.CompanyID.GetValueOrDefault() == 0)
             {
-                //Jika bukan company user
                 ShoppingCartVM.OrderHeader.PaymentStatus = SD.PaymentStatusPending;
                 ShoppingCartVM.OrderHeader.OrderStatus = SD.StatusPending;
             }
             else
             {
-                //Jika company user
                 ShoppingCartVM.OrderHeader.PaymentStatus = SD.PaymentStatusDelayedPayment;
                 ShoppingCartVM.OrderHeader.OrderStatus = SD.StatusApproved;
             }
 
             _unitOfWork.OrderHeader.Add(ShoppingCartVM.OrderHeader);
             _unitOfWork.Save();
-            //Menyimpan data ke tabel OrderDetail
+
             foreach (var cart in ShoppingCartVM.CartList)
             {
-                //Inisialisasi OrderDetail
                 OrderDetail orderDetail = new()
                 {
                     ProductID = cart.ProductId,
@@ -160,12 +175,11 @@ namespace BulkyWeb.Areas.Customer.Controllers
                     Count = cart.Count
                 };
                 _unitOfWork.OrderDetail.Add(orderDetail);
-                _unitOfWork.Save();
             }
-            if (applicationUser.CompanyID.GetValueOrDefault() == 0)
-            {
 
-            }
+            _unitOfWork.ShoppingCart.RemoveRange(ShoppingCartVM.CartList);
+            _unitOfWork.Save();
+            HttpContext.Session.SetInt32(SD.SessionCart, 0);
 
             return RedirectToAction(nameof(OrderConfirmation), new { id = ShoppingCartVM.OrderHeader.ID });
         }
@@ -175,13 +189,13 @@ namespace BulkyWeb.Areas.Customer.Controllers
             return View(id);
         }
 
-        /// <summary>
-        /// Membuat 3 Method untuk menghandle tombol + - dan remove di View Cart/Index
-        /// </summary>
-
         public IActionResult Increment(int CartID)
         {
             var cartItemDb = _unitOfWork.ShoppingCart.Get(u => u.ID == CartID);
+            if (cartItemDb == null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
             cartItemDb.Count += 1;
             _unitOfWork.ShoppingCart.Update(cartItemDb);
             _unitOfWork.Save();
@@ -189,14 +203,16 @@ namespace BulkyWeb.Areas.Customer.Controllers
         }
         public IActionResult Decreased(int CartID)
         {
-            //Set isTracked true agar entity yang diambil bisa langsung dihapus tanpa harus memanggil fungsi update
             var cartItemDb = _unitOfWork.ShoppingCart.Get(u => u.ID == CartID, isTracked: true);
+            if (cartItemDb == null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
             if (cartItemDb.Count <= 1)
             {
-                //Remove The Item
                 _unitOfWork.ShoppingCart.Remove(cartItemDb);
                 HttpContext.Session.SetInt32(SD.SessionCart,
-            _unitOfWork.ShoppingCart.GetAll(u => u.ApplicationUserID == cartItemDb.ApplicationUserID).Count() - 1);
+                    Math.Max(0, _unitOfWork.ShoppingCart.GetAll(u => u.ApplicationUserID == cartItemDb.ApplicationUserID).Count() - 1));
             }
             else
             {
@@ -206,14 +222,16 @@ namespace BulkyWeb.Areas.Customer.Controllers
             _unitOfWork.Save();
 
             return RedirectToAction(nameof(Index));
-
         }
         public IActionResult Remove(int CartID)
         {
-            //Set isTracked true agar entity yang diambil bisa langsung dihapus tanpa harus memanggil fungsi update
             var cartItemDb = _unitOfWork.ShoppingCart.Get(u => u.ID == CartID, isTracked: true);
+            if (cartItemDb == null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
             HttpContext.Session.SetInt32(SD.SessionCart,
-                _unitOfWork.ShoppingCart.GetAll(u => u.ApplicationUserID == cartItemDb.ApplicationUserID).Count() - 1);
+                Math.Max(0, _unitOfWork.ShoppingCart.GetAll(u => u.ApplicationUserID == cartItemDb.ApplicationUserID).Count() - 1));
             _unitOfWork.ShoppingCart.Remove(cartItemDb);
             _unitOfWork.Save();
             return RedirectToAction(nameof(Index));

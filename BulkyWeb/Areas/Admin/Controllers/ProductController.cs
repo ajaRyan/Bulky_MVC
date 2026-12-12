@@ -1,4 +1,3 @@
- using BulkyBook.DataAccess.Data;
 using BulkyBook.DataAccess.Repository.IRepository;
 using BulkyBook.Models;
 using BulkyBook.Models.ViewModels;
@@ -6,12 +5,6 @@ using BulkyBook.Utility;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.DotNet.Scaffolding.Shared.Messaging;
-using Microsoft.Extensions.FileProviders;
-using Microsoft.Extensions.FileSystemGlobbing.Abstractions;
-using NuGet.Protocol.Core.Types;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace BulkyWeb.Areas.Admin.Controllers
 {
@@ -62,12 +55,17 @@ namespace BulkyWeb.Areas.Admin.Controllers
             //Jika id ada maka cari data di database untuk di update dan kembalikan view dengan data yang sudah ada
             else
             {
-                Product.Product = _Unit.Product.Get(u => u.ID == id);
+                var productFromDb = _Unit.Product.Get(u => u.ID == id);
+                if (productFromDb == null)
+                {
+                    return NotFound();
+                }
+                Product.Product = productFromDb;
                 return View(Product);
             }
         }
         [HttpPost]
-        public IActionResult Upsert(ProductVM obj, IFormFile file)
+        public IActionResult Upsert(ProductVM obj, IFormFile? file)
         {
             if(ModelState.IsValid)
             {
@@ -80,6 +78,7 @@ namespace BulkyWeb.Areas.Admin.Controllers
                     string fileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
                     //path untuk dimana/kemana menyimpan photo nya
                     string photoPath = Path.Combine(rootPath, @"Image\ProductPhoto");
+                    Directory.CreateDirectory(photoPath);
 
                     //Menghapus photo lama
                     if(!string.IsNullOrEmpty(obj.Product.ImgUrl))

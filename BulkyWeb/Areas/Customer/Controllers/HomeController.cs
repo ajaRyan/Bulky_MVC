@@ -21,57 +21,59 @@ namespace BulkyWeb.Areas.Customer.Controllers
         }
         public IActionResult Index()
         {
-            var claimsIdentity = (ClaimsIdentity)User.Identity;
-            var claim = claimsIdentity.FindFirst(ClaimTypes.NameIdentifier);
-            if (claim != null)
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!string.IsNullOrEmpty(userId))
             {
-                int count = _unitOfWork.ShoppingCart.GetAll(u => u.ApplicationUserID == claim.Value).Count();
+                int count = _unitOfWork.ShoppingCart.GetAll(u => u.ApplicationUserID == userId).Count();
                 HttpContext.Session.SetInt32(SD.SessionCart, count);
             }
 
             IEnumerable<Product> productList = _unitOfWork.Product.GetAll(IncludeProperti: "Category");
-            var culture = System.Globalization.CultureInfo.GetCultureInfo("id-ID");
             return View(productList);
         }
         public IActionResult Detail(int id)
         {
-            ShopingCart Shoping = new()
+            var product = _unitOfWork.Product.Get(u => u.ID == id, IncludeProperti: "Category");
+            if (product == null)
             {
-                Product = _unitOfWork.Product.Get(u => u.ID == id, IncludeProperti: "Category"),
+                return NotFound();
+            }
+
+            ShopingCart shopping = new()
+            {
+                Product = product,
                 Count = 1,
                 ProductId = id
             };
 
-            var culture = System.Globalization.CultureInfo.GetCultureInfo("id-ID");
-            return View(Shoping);
+            return View(shopping);
         }
         [HttpPost]
         [Authorize]
         public IActionResult Detail(ShopingCart shopingCart)
         {
-            //Karna menggunakan identity kita perlu mendapatkan user id lewat claims
-            var claimsIdentity = (ClaimsIdentity)User.Identity;
-            var UserID = claimsIdentity.FindFirst(ClaimTypes.NameIdentifier).Value;
-            //Menetapkan UserID ke shopingCart
-            shopingCart.ApplicationUserID = UserID;
-
-            ShopingCart cartFromDB = _unitOfWork.ShoppingCart.Get(u => u.ApplicationUserID == UserID && u.ProductId == shopingCart.ProductId);
-            if (cartFromDB != null)
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
             {
-                cartFromDB.Count += shopingCart.Count;
-                _unitOfWork.ShoppingCart.Update(cartFromDB);
-                TempData["success"] = "Cart updated successfully";
+                return Challenge();
+            }
 
+            shopingCart.ApplicationUserID = userId;
+
+            ShopingCart? cartFromDb = _unitOfWork.ShoppingCart.Get(u => u.ApplicationUserID == userId && u.ProductId == shopingCart.ProductId);
+            if (cartFromDb != null)
+            {
+                cartFromDb.Count += shopingCart.Count;
+                _unitOfWork.ShoppingCart.Update(cartFromDb);
+                _unitOfWork.Save();
+                TempData["success"] = "Cart updated successfully";
             }
             else
             {
-                //Untuk Suatu alasan entitas baru harus memiliki ID 0 karna entah kenapa memiliki value ID 4
                 shopingCart.ID = 0;
                 _unitOfWork.ShoppingCart.Add(shopingCart);
-                //Sebelum menyimpan Session harus di update dulu agar tidak null referencenya
                 _unitOfWork.Save();
-                ///Memperbarui session dengan key SD.SessionCart, jadi disimpan di key data session nya
-                HttpContext.Session.SetInt32(SD.SessionCart, _unitOfWork.ShoppingCart.GetAll(u => u.ApplicationUserID == UserID).Count());
+                HttpContext.Session.SetInt32(SD.SessionCart, _unitOfWork.ShoppingCart.GetAll(u => u.ApplicationUserID == userId).Count());
                 TempData["success"] = "Product added to cart successfully";
             }
             return RedirectToAction(nameof(Index));

@@ -43,9 +43,15 @@ namespace BulkyWeb.Areas.Admin.Controllers
             return View(OrderVM);
         }
 
+        [HttpPost]
+        [Authorize(Roles = SD.Role_Admin + "," + SD.Role_Employee)]
         public IActionResult UpdateOrder()
         {
             var OrderHeaderFromDb = _unitOfWork.OrderHeader.Get(u => u.ID == OrderVM.OrderHeader.ID);
+            if (OrderHeaderFromDb == null)
+            {
+                return NotFound();
+            }
             OrderHeaderFromDb.Name = OrderVM.OrderHeader.Name;
             OrderHeaderFromDb.PhoneNumber = OrderVM.OrderHeader.PhoneNumber;
             OrderHeaderFromDb.Alamat = OrderVM.OrderHeader.Alamat;
@@ -55,14 +61,19 @@ namespace BulkyWeb.Areas.Admin.Controllers
             OrderHeaderFromDb.Carrier = OrderVM.OrderHeader.Carrier;
             OrderHeaderFromDb.TrackingNumber = OrderVM.OrderHeader.TrackingNumber;
             _unitOfWork.OrderHeader.Update(OrderHeaderFromDb);
-            TempData["Success"] = "Update order is successFully";
+            TempData["Success"] = "Order details updated successfully";
             _unitOfWork.Save();
-            return RedirectToAction(nameof(Details));
+            return RedirectToAction(nameof(Details), new { id = OrderHeaderFromDb.ID });
         }
         [HttpPost]
         [Authorize(Roles = SD.Role_Admin + "," + SD.Role_Employee)]
         public IActionResult StartProccess()
         {
+            var orderHeader = _unitOfWork.OrderHeader.Get(u => u.ID == OrderVM.OrderHeader.ID);
+            if (orderHeader == null)
+            {
+                return NotFound();
+            }
             _unitOfWork.OrderHeader.UpdateStatus(OrderVM.OrderHeader.ID, SD.InProcess);
             _unitOfWork.Save();
             TempData["Success"] = "Order is now In Process";
@@ -73,13 +84,17 @@ namespace BulkyWeb.Areas.Admin.Controllers
         public IActionResult ShipOrder()
         {
             var orderHeader = _unitOfWork.OrderHeader.Get(u => u.ID == OrderVM.OrderHeader.ID);
+            if (orderHeader == null)
+            {
+                return NotFound();
+            }
             orderHeader.TrackingNumber = OrderVM.OrderHeader.TrackingNumber;
             orderHeader.Carrier = OrderVM.OrderHeader.Carrier;
             orderHeader.OrderStatus = SD.Shipped;
+            orderHeader.ShippingDate = DateTime.Now;
             if (orderHeader.PaymentStatus == SD.PaymentStatusDelayedPayment)
             {
                 orderHeader.paymentDateDue = DateOnly.FromDateTime(DateTime.Now.AddDays(30));
-
             }
             _unitOfWork.OrderHeader.Update(orderHeader);
             _unitOfWork.Save();
@@ -90,6 +105,11 @@ namespace BulkyWeb.Areas.Admin.Controllers
         [Authorize(Roles = SD.Role_Admin + "," + SD.Role_Employee)]
         public IActionResult CancelOrder()
         {
+            var orderHeader = _unitOfWork.OrderHeader.Get(u => u.ID == OrderVM.OrderHeader.ID);
+            if (orderHeader == null)
+            {
+                return NotFound();
+            }
             _unitOfWork.OrderHeader.UpdateStatus(OrderVM.OrderHeader.ID, SD.Cancelled);
             _unitOfWork.Save();
             TempData["Success"] = "Order is now Cancelled";
@@ -109,10 +129,13 @@ namespace BulkyWeb.Areas.Admin.Controllers
             }
             else
             {
-                var claimsIdentity = (System.Security.Claims.ClaimsIdentity)User.Identity;
-                var UserID = claimsIdentity.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier).Value;
+                var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                if (string.IsNullOrEmpty(userId))
+                {
+                    return Json(new { data = Array.Empty<OrderHeader>() });
+                }
 
-                orderHeaderList = _unitOfWork.OrderHeader.GetAll(u => u.ApplicationUserID == UserID, IncludeProperti: "ApplicationUser");
+                orderHeaderList = _unitOfWork.OrderHeader.GetAll(u => u.ApplicationUserID == userId, IncludeProperti: "ApplicationUser");
             }
             switch (status)
             {

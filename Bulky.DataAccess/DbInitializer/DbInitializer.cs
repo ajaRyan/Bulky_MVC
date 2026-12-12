@@ -3,6 +3,7 @@ using BulkyBook.Models;
 using BulkyBook.Utility;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,29 +17,33 @@ namespace BulkyBook.DataAccess.DbInitializer
         private readonly ApplicationDbContext _db;
         private readonly UserManager<IdentityUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
+        private readonly ILogger<DbInitializer> _logger;
 
-        public DbInitializer(ApplicationDbContext db, UserManager<IdentityUser> userManager, RoleManager<IdentityRole> roleManager)
+        public DbInitializer(
+            ApplicationDbContext db,
+            UserManager<IdentityUser> userManager,
+            RoleManager<IdentityRole> roleManager,
+            ILogger<DbInitializer> logger)
         {
             _db = db;
             _userManager = userManager;
             _roleManager = roleManager;
+            _logger = logger;
         }
 
         public void Initialize()
         {
-            //If there are pending migrations, apply them
             try
             {
-                if (_db.Database.GetPendingMigrations().Count() > 0)
+                if (_db.Database.GetPendingMigrations().Any())
                 {
                     _db.Database.Migrate();
                 }
-
-
             }
             catch (Exception ex)
             {
-
+                _logger.LogError(ex, "Database migration failed during initialization.");
+                throw;
             }
 
             //Create Roles if they are not created
